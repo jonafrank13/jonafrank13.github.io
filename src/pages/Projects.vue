@@ -1,128 +1,315 @@
 <template>
-  <q-page class="flex projects-page">
-    <div class="q-pa-xl row items-start justify-md-between justify-center q-gutter-md">
-      <q-card class="project-card" :class="$q.dark.isActive ? 'bg-primary' : 'bd-light'" :dark="false" v-for="project in projects" :key="project.name" flat bordered>
-        <q-img
-          width="298px"
-          height="160px"
-          :src="project.img"
-        />
-        <q-card-section class="project-card-box">
-          <div class="text-warning">{{project.date}}</div>
-          <div class="text-h5 q-mt-sm q-mb-xs text-accent">{{project.name}}</div>
-          <div class="text-caption text-grey">{{project.desc}}</div>
-        </q-card-section>
-        <q-card-actions class="absolute-bottom project-card-bottom">
-          <q-btn flat :color="$q.dark.isActive ? 'white' : 'black'" type="a" :href="project.link" target="_blank" icon="link" label="View Project" />
-        </q-card-actions>
-      </q-card>
+  <q-page class="projects-page">
+    <page-hero
+      eyebrow="Things I've built"
+      title="Projects"
+      subtitle="Side projects, experiments and client work from outside the day job: PWAs, Vue apps, a SQL playground and an eye-gesture interface."
+    />
+
+    <div class="page-wrap">
+      <div class="section-head">
+        <h2 v-reveal class="heading-sweep">Featured</h2>
+      </div>
+      <ul class="featured-grid">
+        <li v-for="(project, i) in featured" :key="project.name" v-reveal="i">
+          <article v-tilt="4" class="project project--featured glass-card glow-border lift">
+            <div class="project__media">
+              <img
+                :src="`/${project.img}-600.webp`"
+                :srcset="`/${project.img}-300.webp 300w, /${project.img}-600.webp 600w`"
+                sizes="(max-width: 700px) 100vw, 540px"
+                width="600"
+                height="322"
+                :alt="`Screenshot of ${project.name}`"
+                fetchpriority="high"
+                decoding="async"
+              />
+              <span class="project__date">{{ project.date }}</span>
+            </div>
+            <div class="project__body">
+              <span class="project__badge">Recent</span>
+              <h3 class="project__name">
+                <a :href="project.link" target="_blank" rel="noopener" class="project__link">
+                  {{ project.name }}<span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </h3>
+              <p class="project__desc">{{ project.desc }}</p>
+              <span class="project__cta" aria-hidden="true">View project <q-icon name="open_in_new" size="16px" /></span>
+            </div>
+          </article>
+        </li>
+      </ul>
+
+      <div class="section-head">
+        <h2 v-reveal class="heading-sweep">More projects</h2>
+        <span class="count-pill">{{ rest.length + 1 }}</span>
+      </div>
+      <ul class="project-grid">
+        <li v-for="(project, i) in rest" :key="project.name" v-reveal="i % 3">
+          <article v-tilt class="project glass-card glow-border lift">
+            <div class="project__media">
+              <img
+                :src="`/${project.img}-600.webp`"
+                :srcset="`/${project.img}-300.webp 300w, /${project.img}-600.webp 600w`"
+                sizes="(max-width: 700px) 100vw, 340px"
+                width="300"
+                height="161"
+                :alt="`Screenshot of ${project.name}`"
+                loading="lazy"
+                decoding="async"
+              />
+              <span class="project__date">{{ project.date }}</span>
+            </div>
+            <div class="project__body">
+              <h3 class="project__name">
+                <a :href="project.link" target="_blank" rel="noopener" class="project__link">
+                  {{ project.name }}<span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </h3>
+              <p class="project__desc">{{ project.desc }}</p>
+              <span class="project__cta" aria-hidden="true">View project <q-icon name="open_in_new" size="16px" /></span>
+            </div>
+          </article>
+        </li>
+        <li v-reveal="rest.length % 3">
+          <article class="project project--cta glass-card glow-border lift">
+            <div class="cta__orb" aria-hidden="true"><img :src="`/${github.img}-300.webp`" alt="" width="300" height="161" loading="lazy" decoding="async" /></div>
+            <div class="project__body">
+              <span class="project__date project__date--inline">{{ github.date }}</span>
+              <h3 class="project__name">
+                <a :href="github.link" target="_blank" rel="noopener" class="project__link">
+                  {{ github.name }}<span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </h3>
+              <p class="project__desc">{{ github.desc }}</p>
+              <span class="project__cta" aria-hidden="true">Browse GitHub <q-icon name="open_in_new" size="16px" /></span>
+            </div>
+          </article>
+        </li>
+      </ul>
     </div>
   </q-page>
 </template>
 
 <script>
 import { defineComponent } from 'vue'
+import PageHero from 'components/PageHero.vue'
+import { projects, github } from 'src/data/projects'
 
 export default defineComponent({
   name: 'Projects',
+  components: { PageHero },
   setup () {
-    const projects = [
-      {
-        name: 'this.',
-        date: 'April 2020',
-        desc: 'Designed the UI/UX and developed my personal portfolio website',
-        link: 'https://jonafrank13.github.io/',
-        img: '/website.png'
-      },
-      {
-        name: 'SQL Playground',
-        date: 'September 2025',
-        desc: 'SQL Editor Simulator',
-        link: 'https://jonafrank13.github.io/sql-playground/#/',
-        img: '/sql.png'
-      },
-      {
-        name: 'WITS Education',
-        date: 'August 2024',
-        desc: 'Educaton and tutoring app',
-        link: 'https://jonafrank13.github.io/wits/#/',
-        img: '/wits.png'
-      },
-      {
-        name: 'Corona Virus Risk Calculator',
-        date: 'March 2020',
-        desc: 'Created a vue app to calculate the risk percentage for contracting the virus',
-        link: 'https://jonafrank13.github.io/corona/#/',
-        img: '/corona.png'
-      },
-      {
-        name: 'Wordpress Blog Viewer',
-        date: 'March 2020',
-        desc: 'Created a web app to view wordpress blogs using Wordpress APIs',
-        link: 'https://jonafrank13.github.io/blog/#/',
-        img: '/blog.png'
-      },
-      {
-        name: 'Simple Meeting Scheduler',
-        date: 'Sep 2019',
-        desc: 'Created a vue app to schedule meetings in the browser itself using localStorage, has some nifty features',
-        link: 'https://jonafrank13.github.io/calendar/#/',
-        img: '/calendar.png'
-      },
-      {
-        name: 'Brimma Tech Official Website',
-        date: 'Jan 2018',
-        desc: 'Created the official website for the company',
-        link: 'https://brimmatech.com/',
-        img: '/brimma.png'
-      },
-      {
-        name: 'GrabGrubScribe',
-        date: 'Dec 2017',
-        desc: 'Created a app similar to swiggy (POC)',
-        link: 'https://jonafrank13.github.io/grabgrubscribe/',
-        img: '/ggs.png'
-      },
-      {
-        name: 'Hackernews PWA',
-        date: 'Sep 2017',
-        desc: "Created a PWA for hackernews using it's public APIs",
-        link: 'https://jonafrank13.github.io/hnpwa-quasar/',
-        img: '/hnpwa.png'
-      },
-      {
-        name: 'ElectroOculogram - Eye Gesture Recognition',
-        date: 'Sep 2012',
-        desc: 'Created a User - Computer/Platform Interface using electrooculogram based gesture recognition',
-        link: 'http://onloop.net/hairyplotter/',
-        img: '/eog.png'
-      },
-      {
-        name: 'Github Repository (Rest of my projects)',
-        date: 'Jun 2013 - Present',
-        desc: 'Collection of all the rest of my projects that live on github',
-        link: 'https://github.com/jonafrank13',
-        img: '/git.png'
-      }
-    ]
-    return { projects }
+    const featured = projects.filter(p => p.featured)
+    const rest = projects.filter(p => !p.featured)
+    return { featured, rest, github }
   }
 })
 </script>
 
 <style lang="scss" scoped>
-.project-card {
-  min-height: 400px;
-  max-width: 300px;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.featured-grid,
+.project-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 22px;
+}
+.featured-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+}
+.project-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.featured-grid > li,
+.project-grid > li {
+  display: flex;
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 20px;
+}
+// the whole card is one link target (the title link stretches over it)
+.project__link {
+  color: inherit;
+  text-decoration: none;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: 20px;
+  }
+  &:focus-visible {
+    outline: none;
+    &::after {
+      outline: 2px solid var(--q-secondary);
+      outline-offset: 3px;
+    }
+  }
+}
+
+.project__media {
   position: relative;
-  border: 1px solid white;
+  aspect-ratio: 300 / 161;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 20px 20px 0 0;
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s $ease;
+  }
+  // soft shade so the date pill stays readable on any screenshot
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.45));
+    z-index: 1;
+    pointer-events: none;
+  }
+  // glare that follows the tilt (moved with transform only; clipped by the media box)
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -50%;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.28), transparent 42%);
+    transform: translate3d(var(--tilt-gx, 0), var(--tilt-gy, 0), 0);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
 }
-.project-card-box, .project-card-bottom {
-  border-top: 1px solid;
+.tilt--active .project__media::after {
+  opacity: 1;
 }
-.bd-light {
-  border-color: $border;
+@media (hover: hover) {
+  .project:hover .project__media img {
+    transform: scale(1.07);
+  }
+  .project:hover .project__cta {
+    gap: 10px;
+    color: var(--q-accent);
+  }
+}
+.project__date {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+}
+.project__date--inline {
+  position: static;
+  align-self: flex-start;
+  color: var(--q-secondary);
+  background: rgba(34, 133, 246, 0.12);
+}
+
+.project__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+}
+.project__name {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--q-accent);
+}
+.project__desc {
+  margin: 0;
+  flex: 1;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.55;
+  opacity: 0.85;
+}
+.project__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--q-secondary);
+  transition: gap 0.25s $ease, color 0.25s ease;
+}
+
+// Featured: image beside the text on wide screens
+.project--featured {
+  @media (min-width: 900px) {
+    flex-direction: row;
+    .project__media {
+      flex: 0 0 58%;
+      aspect-ratio: auto;
+      min-height: 240px;
+      border-radius: 20px 0 0 20px;
+    }
+    .project__body {
+      padding: 22px;
+      justify-content: center;
+    }
+    .project__name {
+      font-size: 1.45rem;
+    }
+  }
+}
+.project__badge {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  background: linear-gradient(90deg, var(--q-warning), var(--q-secondary));
+}
+
+// GitHub call-to-action card
+.project--cta {
+  overflow: hidden;
+  justify-content: flex-end;
+  min-height: 300px;
+}
+.cta__orb {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.18;
+    transform: scale(1.3);
+    transition: transform 0.8s $ease, opacity 0.4s ease;
+  }
+}
+@media (hover: hover) {
+  .project--cta:hover .cta__orb img {
+    transform: scale(1.4) rotate(-2deg);
+    opacity: 0.28;
+  }
+}
+.project--cta .project__body {
+  position: relative;
 }
 </style>

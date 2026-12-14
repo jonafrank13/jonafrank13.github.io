@@ -17,13 +17,22 @@ export default route(function (/* { store, ssrContext } */) {
     : (process.env.VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory)
 
   const Router = createRouter({
-    scrollBehavior: () => ({ left: 0, top: 0 }),
+    // Back/forward restores the previous scroll position; new pages start at the top
+    scrollBehavior: (to, from, savedPosition) => savedPosition || { left: 0, top: 0 },
     routes,
 
     // Leave this as-is and make changes in quasar.config.js instead!
     // quasar.config.js -> build -> vueRouterMode
     // quasar.config.js -> build -> publicPath
     history: createHistory(process.env.VUE_ROUTER_BASE)
+  })
+
+  // A distinct title per page helps tabs, history, bookmarks and screen readers
+  Router.afterEach((to) => {
+    const page = to.meta && to.meta.title
+    document.title = page && page !== 'Home'
+      ? `${page} · Jona Frank`
+      : 'Jona Frank · Staff Software Engineer'
   })
 
   return Router

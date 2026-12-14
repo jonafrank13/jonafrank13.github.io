@@ -9,20 +9,20 @@
     "lint": "eslint --ext .js,.vue src",
     "test": "echo \"No test specified\" && exit 0",
     "dev": "quasar dev",
-    "build": "del-cli ./css ./fonts ./img ./js *.png *.jpg ./icons/* ./index.html && quasar build && mv dist/spa/* . && del-cli ./dist"
+    "build": "del-cli ./css ./fonts ./img ./js *.png *.jpg *.webp ./icons/* ./index.html && quasar build && mv dist/spa/* . && del-cli ./dist",
+    "analyze": "ANALYZE=1 quasar build && echo 'Report: dist/bundle-report.html'"
   },
   "dependencies": {
     "@quasar/extras": "^1.16.0",
     "device-detector-js": "^3.0.3",
     "quasar": "^2.14.0",
-    "sine-waves": "^0.3.0",
     "vue": "^3.3.0",
     "vue-router": "^4.0.0"
   },
   "devDependencies": {
-    "@quasar/app-webpack": "^3.11.0",
     "@babel/core": "^7.0.0",
     "@babel/eslint-parser": "^7.0.0",
+    "@quasar/app-webpack": "^3.11.0",
     "del-cli": "^5.0.0",
     "eslint": "^8.0.0",
     "eslint-config-standard": "^17.0.0",

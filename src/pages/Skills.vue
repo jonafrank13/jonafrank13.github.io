@@ -1,36 +1,138 @@
 <template>
-  <q-page class="flex justify-around content-start skills-pg q-pa-sm">
-    <q-input :dark="$q.dark.isActive" outlined clearable v-model="search" debounce="500" placeholder="Search Skill" class="full-width q-mt-xl q-px-xl">
-      <template v-slot:append>
-        <q-avatar>
-          <q-icon name="search" />
-        </q-avatar>
-      </template>
-    </q-input>
-    <div class="q-mt-md full-width flex justify-center">
-      <div class="text-warning" style="padding-top:14.5px">Graph</div>
-      <q-toggle class="text-warning" :dark="$q.dark.isActive" color="accent" size="lg" label="List" @update:model-value="vibrate" v-model="is_list" />
-    </div>
-    <div v-if="!is_list" class="q-mt-md full-width flex justify-center text-caption text-negative"><strong>Note:</strong>&nbsp;Rated out of 100%, based on my own self evaluation. Even if i know some topic very well, I believe there is always some scope to learn further, hence my max is at 99</div>
-    <div v-for="segment in filtered_skills" :key="segment.name">
-      <h5 v-if="segment.skills.length > 0" class="full-width q-my-lg q-mt-xl text-center text-bold sticky-title" :class="$q.dark.isActive ? 'bg-background' : 'bg-white'">{{segment.name}}</h5>
-      <transition-group v-if="segment.skills.length > 0" tag="div" class="flex flex-wrap justify-center" :class="is_list ? 'column items-center' : ''" appear enter-active-class="animated bounceIn" leave-active-class="animated bounceOut">
-        <div v-for="skill in segment.skills" class="flex-wrap justify-start items-center skill-item" :class="is_list ? 'justify-center q-my-sm' : 'add-border column'" :key="skill.name">
-          <q-circular-progress
-            v-if="!is_list"
-            show-value
-            font-size="10px"
-            class="q-ma-md text-accent row"
-            :value="skill.value"
-            size="80px"
-            :thickness="0.25"
-            color="secondary"
-            :track-color="$q.dark.isActive ? 'primary' : 'white'"
-          >
-          </q-circular-progress>
-          <div class="text-bold text-warning text-center skill-text" :class="is_list ? 'add-border' : ''">{{skill.name}}</div>
+  <q-page class="skills-pg">
+    <page-hero
+      eyebrow="Toolbox"
+      title="Skills"
+      :subtitle="`${totalSkills} skills across ${skillSegments.length} areas, from frontend architecture to leadership, each self-rated out of 100.`"
+    />
+
+    <div class="page-wrap">
+      <!-- Highlight: the short list recruiters and hiring managers look for -->
+      <section class="core glass-card glow-border" aria-labelledby="core-title">
+        <div class="core__glow" aria-hidden="true"></div>
+        <div class="core__head">
+          <span class="core__icon"><q-icon name="bolt" size="22px" aria-hidden="true" /></span>
+          <div>
+            <h2 id="core-title" class="core__title">Core competencies</h2>
+            <p class="core__lead" :class="$q.dark.isActive ? 'text-grey-4' : 'text-grey-8'">What I bring to a team, at a glance.</p>
+          </div>
         </div>
-      </transition-group>
+        <ul class="core__list">
+          <li v-for="(skill, i) in coreCompetencies" :key="skill" class="core__chip" :style="{ '--i': i }">{{ skill }}</li>
+        </ul>
+      </section>
+
+      <ul class="skill-stats">
+        <li v-for="(stat, i) in stats" :key="stat.label" v-reveal="i" class="skill-stat glass-card">
+          <div class="skill-stat__value gradient-text"><count-up :value="stat.value" /></div>
+          <div class="skill-stat__label">{{ stat.label }}</div>
+        </li>
+      </ul>
+
+      <!-- Toolbar: search, view mode and quick jumps (sticks while scrolling) -->
+      <div class="toolbar glass-card">
+        <div class="toolbar__row">
+          <q-input
+            v-model="search"
+            :dark="$q.dark.isActive"
+            outlined
+            rounded
+            dense
+            clearable
+            debounce="250"
+            label="Search skills"
+            clear-icon="close"
+            class="toolbar__search"
+          >
+            <template v-slot:prepend>
+              <q-icon name="search" aria-hidden="true" />
+            </template>
+          </q-input>
+          <q-btn-toggle
+            v-model="view"
+            no-caps
+            rounded
+            unelevated
+            toggle-color="blue-9"
+            toggle-text-color="white"
+            :color="$q.dark.isActive ? 'dark' : 'grey-3'"
+            :text-color="$q.dark.isActive ? 'grey-4' : 'grey-9'"
+            :options="[
+              { label: 'Rings', value: 'rings', attrs: { 'aria-label': 'Show skills as rating rings' } },
+              { label: 'Bars', value: 'bars', attrs: { 'aria-label': 'Show skills as rating bars' } }
+            ]"
+            @update:model-value="vibrate"
+          />
+        </div>
+        <nav class="toolbar__jumps" aria-label="Skill areas">
+          <button
+            v-for="segment in visibleSegments"
+            :key="segment.name"
+            type="button"
+            class="jump"
+            @click="jumpTo(segment.name)"
+          >{{ segment.name }} <span class="jump__count">{{ segment.skills.length }}</span></button>
+        </nav>
+      </div>
+
+      <p class="note" :class="$q.dark.isActive ? 'text-grey-5' : 'text-grey-8'">
+        <strong>Note:</strong> rated out of 100% on my own self-evaluation. Even when I know a topic very well, I believe there is always more
+        to learn, so my maximum is 99.
+      </p>
+      <p class="visually-hidden" aria-live="polite">{{ resultCount }} skills shown</p>
+      <p v-if="resultCount === 0" class="empty text-warning">No skills match "{{ search }}"</p>
+
+      <section
+        v-for="segment in visibleSegments"
+        :id="slug(segment.name)"
+        :key="segment.name"
+        class="segment cv-auto"
+        :aria-labelledby="slug(segment.name) + '-title'"
+      >
+        <div class="segment__head">
+          <h2 :id="slug(segment.name) + '-title'" v-reveal class="segment__title heading-sweep">{{ segment.name }}</h2>
+          <span class="count-pill">{{ segment.skills.length }} skills · avg {{ average(segment) }}</span>
+        </div>
+
+        <ul v-if="view === 'rings'" class="ring-grid">
+          <li
+            v-for="(skill, i) in segment.skills"
+            :key="skill.name"
+            v-reveal="i % 6"
+            class="ring-tile glass-card"
+          >
+            <q-circular-progress
+              show-value
+              font-size="13px"
+              class="ring-tile__ring text-bold"
+              :value="skill.value"
+              size="72px"
+              :thickness="0.2"
+              :color="ringColor(skill.value)"
+              :track-color="$q.dark.isActive ? 'blue-grey-10' : 'grey-3'"
+              :aria-label="`${skill.name}: ${skill.value} out of 100`"
+            />
+            <div class="ring-tile__name">{{ skill.name }}</div>
+            <span class="level" :class="`level--${level(skill.value).key}`">{{ level(skill.value).label }}</span>
+          </li>
+        </ul>
+
+        <ul v-else class="bar-list">
+          <li
+            v-for="(skill, i) in segment.skills"
+            :key="skill.name"
+            v-reveal="i % 6"
+            class="bar-row"
+            :style="{ '--v': skill.value / 100 }"
+          >
+            <div class="bar-row__top">
+              <span class="bar-row__name">{{ skill.name }}</span>
+              <span class="bar-row__value">{{ skill.value }}<span class="visually-hidden"> out of 100</span></span>
+            </div>
+            <div class="bar" aria-hidden="true"><span class="bar__fill" :class="`bar__fill--${level(skill.value).key}`"></span></div>
+          </li>
+        </ul>
+      </section>
     </div>
   </q-page>
 </template>
@@ -38,280 +140,377 @@
 <script>
 import { defineComponent, ref, computed } from 'vue'
 import { utils } from 'src/mixins/utils'
+import { skillSegments } from 'src/data/skills'
+import { coreCompetencies } from 'src/data/profile'
+import PageHero from 'components/PageHero.vue'
+import CountUp from 'components/CountUp.vue'
+
+const LEVELS = [
+  { min: 90, key: 'expert', label: 'Expert' },
+  { min: 75, key: 'advanced', label: 'Advanced' },
+  { min: 50, key: 'proficient', label: 'Proficient' },
+  { min: 0, key: 'familiar', label: 'Familiar' }
+]
 
 export default defineComponent({
   name: 'Skills',
-
+  components: { PageHero, CountUp },
   mixins: [utils],
 
   setup () {
     const search = ref(null)
-    const is_list = ref(false)
+    const view = ref('rings')
 
-    const all_skills = [
-      {
-        name: 'Leadership and Management Skills',
-        skills: [
-          { name: 'Team Management', value: 99 },
-          { name: 'Hiring Process Management', value: 99 },
-          { name: 'Client Interaction / Requirement Gathering', value: 99 },
-          { name: 'Software Architecture', value: 99 },
-          { name: 'Product Management', value: 85 },
-          { name: 'Code Reviews', value: 99 },
-          { name: 'Continuous Feedback / Team Motivation', value: 99 },
-          { name: 'Budget Management', value: 70 },
-          { name: 'Project Proposals', value: 99 },
-          { name: 'Documentation / Content Writing', value: 85 },
-          { name: 'Process Improvement', value: 99 },
-          { name: 'SCRUM Process Management', value: 70 },
-          { name: 'Problem Solving / Debugging', value: 99 },
-          { name: 'Interpersonal Skills', value: 99 }
-        ]
-      },
-      {
-        name: 'AI',
-        skills: [
-          { name: 'Prompt Engineering', value: 99 },
-          { name: 'AI Agent Development', value: 90 },
-          { name: 'Claude / Gemini / GPT / Grok', value: 99 },
-          { name: 'Cursor', value: 99 },
-          { name: 'MCP', value: 85 },
-          { name: 'LLM', value: 85 },
-        ]
-      },
-      {
-        name: 'Programming Languages',
-        skills: [
-          { name: 'Javascript', value: 99 },
-          { name: 'Node.js (js runtime...duh!)', value: 99 },
-          { name: 'HTML 5(markup language)', value: 99 },
-          { name: 'CSS (scripting language)', value: 99 },
-          { name: 'Java', value: 85 },
-          { name: 'Python', value: 75 },
-          { name: 'Go', value: 50 },
-          { name: 'C#', value: 20 }
-        ]
-      },
-      {
-        name: 'System Architectures',
-        skills: [
-          { name: 'Microservices', value: 99 },
-          { name: 'Service Oriented Architecture (SOA)', value: 99 },
-          { name: 'Monolitic Architecture', value: 99 },
-          { name: '3-Tier Architecture', value: 99 },
-          { name: 'N-Tier Architecture', value: 99 },
-          { name: 'Service Orchestration / Choreography', value: 85 },
-          { name: 'Cloud Architectures', value: 70 },
-          { name: 'Amazon Web Services (AWS)', value: 85 },
-          { name: 'Google Cloud Services (GCP)', value: 50 }
-        ]
-      },
-      {
-        name: 'Frontend Frameworks',
-        skills: [
-          { name: 'Vue', value: 99 },
-          { name: 'Angular >=2+', value: 99 },
-          { name: 'React', value: 99 },
-          { name: 'jQuery', value: 99 },
-          { name: 'Ember', value: 40 }
-        ]
-      },
-      {
-        name: 'Frontend UI/Component Frameworks',
-        skills: [
-          { name: 'Quasar', value: 99 },
-          { name: 'Ionic 2', value: 99 },
-          { name: 'Ionic 3', value: 99 }
-        ]
-      },
-      {
-        name: 'Frontend Bundlers',
-        skills: [
-          { name: 'Webpack', value: 99 },
-          { name: 'Gulp', value: 60 },
-          { name: 'Grunt', value: 40 }
-        ]
-      },
-      {
-        name: 'Frontend CSS Preprocessors',
-        skills: [
-          { name: 'SCSS', value: 99 },
-          { name: 'LESS', value: 99 },
-          { name: 'Stylus', value: 99 }
-        ]
-      },
-      {
-        name: 'Frontend Testing Frameworks',
-        skills: [
-          { name: 'Cypress', value: 99 },
-          { name: 'Jest', value: 99 },
-          { name: 'React Testing Framework', value: 99 },
-          { name: 'Puppeteer', value: 99 },
-          { name: 'Mocha', value: 85 },
-          { name: 'Jasmine', value: 60 }
-        ]
-      },
-      {
-        name: 'Other Frontend Technologies',
-        skills: [
-          { name: 'Typescript', value: 99 },
-          { name: 'D3', value: 50 },
-          { name: 'Cordova', value: 60 },
-          { name: 'ES Lint', value: 75 },
-          { name: 'ES6', value: 99 },
-          { name: 'npm', value: 99 },
-          { name: 'Yarn', value: 99 },
-          { name: 'Bootstrap', value: 99 },
-          { name: 'CORS', value: 99 },
-          { name: 'CSRF', value: 99 },
-          { name: 'CSP', value: 99 },
-          { name: 'Progressive Web Apps (PWA)', value: 99 },
-          { name: 'Single Page Apps (SPA)', value: 99 },
-          { name: 'Server Side Rendering (SSR)', value: 99 },
-          { name: 'Flux', value: 85 },
-          { name: 'Redux', value: 85 },
-          { name: 'Vuex', value: 85 },
-          { name: 'Search Engine Optimization (SEO)', value: 99 },
-          { name: 'Chrome Extensions', value: 99 },
-          { name: 'Content Delivery Networks (CDNs)', value: 99 },
-          { name: 'Babel', value: 99 },
-          { name: 'GraphQL', value: 99 }
-        ]
-      },
-      {
-        name: 'Blockchain Technologies',
-        skills: [
-          { name: 'Blockchain Fundamentals', value: 99 },
-          { name: 'Etherium blockchain', value: 60 },
-          { name: 'Solidity', value: 20 },
-          { name: 'dApp', value: 70 },
-          { name: 'dDb', value: 40 },
-          { name: 'IPFS', value: 70 },
-          { name: 'IPNS', value: 70 },
-          { name: 'DeFi / Smart Contracts / DAO', value: 50 },
-          { name: 'Web 3.0', value: 50 }
-        ]
-      },
-      {
-        name: 'Node Frameworks',
-        skills: [
-          { name: 'Express', value: 85 },
-          { name: 'Fastify', value: 99 },
-          { name: 'Helmet', value: 70 },
-          { name: 'Sequelize', value: 85 }
-        ]
-      },
-      {
-        name: 'Relational Databases',
-        skills: [
-          { name: 'Postgres (PgSQL)', value: 99 },
-          { name: 'MySQL', value: 85 }
-        ]
-      },
-      {
-        name: 'Non-Relational Databases',
-        skills: [
-          { name: 'MongoDB', value: 99 },
-          { name: 'Dgraph', value: 99 },
-          { name: 'Firebase', value: 85 },
-          { name: 'DynamoDB', value: 85 },
-          { name: 'Neo4j', value: 60 }
-        ]
-      },
-      {
-        name: 'Development Tools / DevOps Tools / OS',
-        skills: [
-          { name: 'VS Code', value: 99 },
-          { name: 'Atom', value: 70 },
-          { name: 'Sublime', value: 99 },
-          { name: 'Git', value: 99 },
-          { name: 'SVN', value: 99 },
-          { name: 'Docker', value: 99 },
-          { name: 'Kubernetes', value: 60 },
-          { name: 'Open Shift', value: 40 },
-          { name: 'Windows OS', value: 99 },
-          { name: 'Mac OS', value: 99 },
-          { name: 'Linux', value: 99 }
-        ]
-      },
-      {
-        name: 'Other Technical Skills',
-        skills: [
-          { name: 'Chatbots ( Dialogflow / Twilio )', value: 70 },
-          { name: 'VertX', value: 60 },
-          { name: 'OAuth', value: 99 },
-          { name: 'Redis', value: 99 },
-          { name: 'Kafka', value: 75 },
-          { name: 'AWS SQS', value: 85 },
-          { name: 'AWS SNS', value: 85 },
-          { name: 'AWS Gateways', value: 85 },
-          { name: 'AWS Lambda', value: 85 },
-          { name: 'AWS S3', value: 85 },
-          { name: 'AWS Cloudwatch', value: 85 },
-          { name: 'AWS Xray', value: 85 },
-          { name: 'J2EE', value: 75 },
-          { name: 'Spring boot', value: 75 },
-          { name: 'Spring Reactive', value: 75 },
-          { name: 'Django', value: 50 },
-          { name: 'UX / UI', value: 99 },
-          { name: 'Algorithms', value: 99 },
-          { name: 'Datastructures', value: 99 },
-          { name: 'Design Patterns', value: 99 },
-          { name: 'Data Science / Data Analytics', value: 40 },
-          { name: 'Machine Learning', value: 50 },
-          { name: 'Microsoft Office (Excel, PPT, Word)', value: 99 },
-          { name: 'Arduino / Raspberry Pi', value: 99 }
-        ]
-      },
-      {
-        name: 'Non Technical Skills',
-        skills: [
-          { name: 'Cooking / Baking', value: 99 },
-          { name: 'Painting / Sketching', value: 99 },
-          { name: 'Oratory', value: 99 },
-          { name: 'Quizzing', value: 90 },
-          { name: 'Badminton', value: 85 },
-          { name: 'Singing (Choir Singer)', value: 70 }
-        ]
-      }
-    ]
-
-    const filtered_skills = computed(() => {
-      if (!search.value) {
-        return all_skills
-      } else {
-        return all_skills.map((segment) => {
-          return {
-            name: segment.name,
-            skills: segment.skills.filter(skill => skill.name.toLowerCase().indexOf(search.value.toLowerCase()) > -1)
-          }
-        })
-      }
+    const filtered = computed(() => {
+      const q = (search.value || '').trim().toLowerCase()
+      if (!q) return skillSegments
+      return skillSegments.map((segment) => ({
+        name: segment.name,
+        skills: segment.skills.filter(skill =>
+          skill.name.toLowerCase().includes(q) || segment.name.toLowerCase().includes(q))
+      }))
     })
 
-    return { search, is_list, filtered_skills }
+    const visibleSegments = computed(() => filtered.value.filter(s => s.skills.length > 0))
+    const resultCount = computed(() => visibleSegments.value.reduce((n, s) => n + s.skills.length, 0))
+    const allSkills = skillSegments.flatMap(s => s.skills)
+    const totalSkills = allSkills.length
+    const stats = [
+      { value: totalSkills, label: 'skills listed' },
+      { value: skillSegments.length, label: 'areas' },
+      { value: allSkills.filter(s => s.value >= 90).length, label: 'rated expert (90+)' },
+      { value: coreCompetencies.length, label: 'core competencies' }
+    ]
+
+    const slug = (name) => 'skills-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    const level = (v) => LEVELS.find(l => v >= l.min)
+    const ringColor = (v) => (v >= 90 ? 'accent' : v >= 75 ? 'secondary' : v >= 50 ? 'warning' : 'grey-6')
+    const average = (segment) => Math.round(segment.skills.reduce((n, s) => n + s.value, 0) / segment.skills.length)
+
+    const jumpTo = (name) => {
+      const el = document.getElementById(slug(name))
+      if (!el) return
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+    }
+
+    return {
+      search, view, skillSegments, coreCompetencies, visibleSegments, resultCount, totalSkills,
+      stats, slug, level, ringColor, average, jumpTo
+    }
   }
 })
 </script>
 
 <style lang="scss" scoped>
-h5 {
-  color: $accent !important;
-  text-decoration: underline;
-  padding: 20px;
-  top: 50px;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+// ---- Core competencies highlight ------------------------------------------
+.core {
+  overflow: hidden;
+  padding: 26px 26px 22px;
 }
-.skill-item {
-  border-radius: 15px;
-  padding: 5px;
-  margin: 5px;
+.core__glow {
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(93, 200, 85, 0.22), transparent);
+  animation: core-glow 9s ease-in-out infinite alternate;
+  pointer-events: none;
 }
-.skill-text {
-  max-width: 110px;
-  border-radius: 15px;
-  padding: 5px;
+@keyframes core-glow {
+  to { transform: translate3d(-180px, 120px, 0) scale(1.2); }
 }
-.add-border {
-  border: 1px solid;
+.core__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.core__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--q-accent), var(--q-secondary));
+  box-shadow: 0 8px 22px rgba(34, 133, 246, 0.35);
+}
+.core__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.core__lead {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.core__list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.core__chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--q-accent);
+  border: 1px solid rgba(93, 200, 85, 0.5);
+  background: rgba(93, 200, 85, 0.1);
+  animation: chip-in 0.5s $ease both;
+  animation-delay: calc(300ms + var(--i) * 35ms);
+  transition: transform 0.25s $ease, background-color 0.25s ease;
+  @media (hover: hover) {
+    &:hover {
+      transform: translate3d(0, -3px, 0) scale(1.04);
+      background: rgba(93, 200, 85, 0.2);
+    }
+  }
+}
+@keyframes chip-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.92); }
+}
+
+// ---- Stats ----------------------------------------------------------------
+.skill-stats {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.skill-stat {
+  padding: 16px;
+  text-align: center;
+}
+.skill-stat__value {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.skill-stat__label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0.8;
+}
+
+// ---- Toolbar ----------------------------------------------------------------
+.toolbar {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  margin-top: 22px;
+  padding: 12px 14px 8px;
+  // opaque instead of backdrop-filter: blurring what scrolls underneath costs GPU every frame
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+body.body--dark .toolbar {
+  background: #111824;
+}
+.toolbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.toolbar__search {
+  flex: 1 1 260px;
+}
+.toolbar__jumps {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 2px 4px;
+  scrollbar-width: thin;
+}
+.jump {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+  border: 1px solid rgba(125, 125, 125, 0.35);
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s $ease;
+  &:hover,
+  &:focus-visible {
+    color: var(--q-secondary);
+    border-color: var(--q-secondary);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+.jump__count {
+  opacity: 0.6;
+  margin-left: 2px;
+}
+.note {
+  margin: 14px 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.empty {
+  text-align: center;
+  font-weight: 700;
+  margin-top: 32px;
+}
+
+// ---- Segments -----------------------------------------------------------------
+.segment {
+  scroll-margin-top: 150px;
+}
+.segment__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 40px 0 14px;
+}
+.segment__title {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--q-accent);
+}
+
+// Rings view
+.ring-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.ring-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px 10px 14px;
+  transition: transform 0.25s $ease, border-color 0.25s ease;
+  @media (hover: hover) {
+    &:hover {
+      transform: translate3d(0, -4px, 0);
+      border-color: var(--q-secondary);
+    }
+    &:hover .ring-tile__ring {
+      transform: rotate(-8deg) scale(1.06);
+    }
+  }
+}
+.ring-tile__ring {
+  transition: transform 0.35s $ease;
+}
+.ring-tile__name {
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  min-height: 2.6em;
+  display: flex;
+  align-items: center;
+}
+// Rings fill from empty when the tile is revealed. The keyframe only sets the
+// start; the end is Quasar's own stroke-dashoffset for the value
+// (QCircularProgress uses radius 50, so the full circumference is 2π·50).
+.ring-tile.reveal--in :deep(.q-circular-progress__circle) {
+  animation: ring-fill 1.1s $ease calc(var(--reveal-delay, 0ms) + 120ms) both;
+}
+@keyframes ring-fill {
+  from { stroke-dashoffset: 314.159px; }
+}
+
+.level {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.level--expert { color: var(--q-accent); background: rgba(93, 200, 85, 0.14); }
+.level--advanced { color: var(--chip-blue); background: rgba(34, 133, 246, 0.14); }
+.level--proficient { color: var(--chip-red); background: rgba(255, 30, 86, 0.12); }
+.level--familiar { color: var(--chip-grey); background: rgba(138, 143, 152, 0.14); }
+
+// Bars view (easier to scan; the fill grows with transform only)
+.bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px 28px;
+}
+.bar-row__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.bar-row__value {
+  color: var(--q-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(125, 125, 125, 0.2);
+}
+.bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transform-origin: left;
+  transform: scaleX(var(--v));
+}
+.bar__fill--expert { background: linear-gradient(90deg, var(--q-secondary), var(--q-accent)); }
+.bar__fill--advanced { background: linear-gradient(90deg, #6c5ce7, var(--q-secondary)); }
+.bar__fill--proficient { background: linear-gradient(90deg, #ff8a00, var(--q-warning)); }
+.bar__fill--familiar { background: #8a8f98; }
+.bar-row.reveal .bar__fill {
+  transform: scaleX(0);
+}
+.bar-row.reveal--in .bar__fill {
+  transform: scaleX(var(--v));
+  transition: transform 0.9s $ease calc(var(--reveal-delay, 0ms) + 100ms);
+}
+
+@media (max-width: 700px) {
+  .skill-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toolbar {
+    top: 0;
+    border-radius: 0 0 18px 18px;
+    padding-left: 56px; // clear the floating menu button
+  }
+  .ring-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  }
+  .core {
+    padding: 20px 16px 18px;
+  }
 }
 </style>

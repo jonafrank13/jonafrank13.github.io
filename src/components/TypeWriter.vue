@@ -1,12 +1,14 @@
 <template>
   <span class="typewriter">
-    <span class="typed-text">{{ displayText }}</span>
-    <span class="caret" :class="{ blink: !isTyping }">|</span>
+    <!-- Screen readers get the whole list once instead of every keystroke -->
+    <span class="visually-hidden">{{ texts.join(', ') }}</span>
+    <span class="typed-text" aria-hidden="true">{{ displayText }}</span>
+    <span class="caret" :class="{ blink: !isTyping }" aria-hidden="true">|</span>
   </span>
 </template>
 
 <script>
-import { defineComponent, ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { defineComponent, ref, onMounted, onBeforeUnmount } from 'vue'
 
 export default defineComponent({
   name: 'TypeWriter',
@@ -71,30 +73,39 @@ export default defineComponent({
       }
     }
 
+    function next () {
+      currentIndex++
+      if (currentIndex >= texts.length) repeatCount++
+      return props.repeat === Infinity || repeatCount < props.repeat
+    }
+
     function cycle () {
       const text = texts[currentIndex % texts.length]
       typeText(text, 0, () => {
         eraseText(text, text.length, () => {
-          currentIndex++
-          if (props.repeat === Infinity || repeatCount < props.repeat) {
-            if (currentIndex >= texts.length) {
-              repeatCount++
-            }
-            cycle()
-          }
+          if (next()) cycle()
         })
       })
     }
 
+    // Reduced motion: swap whole words on a slow timer instead of typing
+    function cycleStatic () {
+      displayText.value = texts[currentIndex % texts.length]
+      timeoutId = setTimeout(() => {
+        if (next()) cycleStatic()
+      }, props.preEraseDelay + 1000)
+    }
+
     onMounted(() => {
-      timeoutId = setTimeout(cycle, props.preTypeDelay)
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      timeoutId = setTimeout(reduced ? cycleStatic : cycle, props.preTypeDelay)
     })
 
     onBeforeUnmount(() => {
       if (timeoutId) clearTimeout(timeoutId)
     })
 
-    return { displayText, isTyping }
+    return { displayText, isTyping, texts }
   }
 })
 </script>
@@ -104,11 +115,11 @@ export default defineComponent({
   display: inline;
 }
 .typed-text {
-  color: $warning;
+  color: var(--q-warning);
   word-break: break-word;
 }
 .caret {
-  color: $secondary;
+  color: var(--q-secondary);
   font-weight: 100;
   animation: none;
 }

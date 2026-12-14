@@ -1,15 +1,7 @@
 <template>
-  <div class="custom-cursor">
-    <div
-      class="custom-cursor__circle"
-      :style="circleStyle"
-      ref="customCursorCircle"
-    ></div>
-    <div
-      class="custom-cursor__dot"
-      :style="dotStyle"
-      ref="customCursorDot"
-    ></div>
+  <div class="custom-cursor" aria-hidden="true">
+    <div class="custom-cursor__circle" ref="circleEl"></div>
+    <div class="custom-cursor__dot" ref="dotEl"></div>
   </div>
 </template>
 
@@ -19,8 +11,15 @@
  * @hermanwikner
  * original author : Herman Wikner
  * modified by : Jona Frank
+ *
+ * Performance notes: positions are written straight to the elements once per
+ * animation frame (no Vue re-render per mousemove, no layout reads), and the
+ * hover state is only recomputed when the element under the pointer changes.
  */
 import { defineComponent, ref, onMounted, onBeforeUnmount } from 'vue'
+
+const CIRCLE_SIZE = 34
+const DOT_SIZE = 5
 
 export default defineComponent({
   name: 'CustomCursor',
@@ -35,61 +34,74 @@ export default defineComponent({
   },
 
   setup (props) {
-    const customCursorCircle = ref(null)
-    const customCursorDot = ref(null)
-    const circleStyle = ref(null)
-    const dotStyle = ref(null)
+    const circleEl = ref(null)
+    const dotEl = ref(null)
+    let x = -100
+    let y = -100
     let scale = 1
+    let frame = 0
+    let hovering = null
 
-    function customCursor (e) {
-      const x = e.clientX
-      const y = e.clientY
+    const selector = [
+      ...(props.targets || []),
+      '.q-btn', '.q-item--clickable', '[role="button"]', '.q-toggle', 'label', 'summary'
+    ].join(',')
 
-      const circle = customCursorCircle.value
-      const dot = customCursorDot.value
-
+    function render () {
+      frame = 0
+      const circle = circleEl.value
+      const dot = dotEl.value
       if (circle) {
-        const circlePosX = x - circle.clientWidth / 2
-        const circlePosY = y - circle.clientWidth / 2
-
-        if (
-          (props.targets.length > 0 &&
-            props.targets.includes(e.target.tagName?.toLowerCase?.())) ||
-          props.targets.includes(e.target.className?.toLowerCase?.())
-        ) {
-          scale = props.hoverSize
-          circleStyle.value = { borderColor: props.circleColorHover }
-          dotStyle.value = { backgroundColor: props.dotColorHover }
-        } else {
-          scale = 1
-          circleStyle.value = { borderColor: props.circleColor }
-          dotStyle.value = { backgroundColor: props.dotColor }
-        }
-
-        circle.style.transform = `translate(${circlePosX}px,${circlePosY}px) scale(${scale})`
+        circle.style.transform = `translate3d(${x - CIRCLE_SIZE / 2}px, ${y - CIRCLE_SIZE / 2}px, 0) scale(${scale})`
       }
-
       if (dot) {
-        const dotPosX = x - dot.clientWidth / 2
-        const dotPosY = y - dot.clientHeight / 2
-        dot.style.transform = `translate(${dotPosX}px,${dotPosY}px)`
+        dot.style.transform = `translate3d(${x - DOT_SIZE / 2}px, ${y - DOT_SIZE / 2}px, 0)`
       }
+    }
+
+    function setHover (isHover) {
+      if (isHover === hovering) return
+      hovering = isHover
+      scale = isHover ? props.hoverSize : 1
+      if (circleEl.value) circleEl.value.style.borderColor = isHover ? props.circleColorHover : props.circleColor
+      if (dotEl.value) dotEl.value.style.backgroundColor = isHover ? props.dotColorHover : props.dotColor
+    }
+
+    function onMove (e) {
+      x = e.clientX
+      y = e.clientY
+      if (!frame) frame = requestAnimationFrame(render)
+    }
+
+    function onOver (e) {
+      const target = e.target
+      setHover(!!(target && target.closest && target.closest(selector)))
+      if (!frame) frame = requestAnimationFrame(render)
+    }
+
+    function onLeave () {
+      x = -100
+      y = -100
+      if (!frame) frame = requestAnimationFrame(render)
     }
 
     onMounted(() => {
-      window.addEventListener('mousemove', customCursor)
+      setHover(false)
+      window.addEventListener('pointermove', onMove, { passive: true })
+      document.addEventListener('pointerover', onOver, { passive: true })
+      document.documentElement.addEventListener('pointerleave', onLeave)
+      document.documentElement.classList.add('has-custom-cursor')
     })
 
     onBeforeUnmount(() => {
-      window.removeEventListener('mousemove', customCursor)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pointermove', onMove)
+      document.removeEventListener('pointerover', onOver)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      document.documentElement.classList.remove('has-custom-cursor')
     })
 
-    return {
-      customCursorCircle,
-      customCursorDot,
-      circleStyle,
-      dotStyle
-    }
+    return { circleEl, dotEl }
   }
 })
 </script>
@@ -99,21 +111,26 @@ $ease: cubic-bezier(0.23, 1, 0.32, 1);
 $radius: 34px;
 
 .custom-cursor {
-  cursor: none;
   pointer-events: none;
 }
-.custom-cursor__circle {
+.custom-cursor__circle,
+.custom-cursor__dot {
   position: fixed;
-  cursor: none;
   top: 0;
   left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  will-change: transform;
+}
+.custom-cursor__circle {
   width: $radius;
   height: $radius;
-  transform: translate(-100%, -100%);
+  transform: translate3d(-100px, -100px, 0);
   transition: transform 0.5s $ease;
   display: flex;
   justify-content: center;
   align-items: center;
+  border-color: #5dc855;
 }
 
 .custom-cursor__circle::before {
@@ -139,16 +156,11 @@ $radius: 34px;
 }
 
 .custom-cursor__dot {
-  position: fixed;
-  cursor: none;
-  top: 1px;
-  left: 1px;
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background-color: #2f2f2f;
-  transform: translate(-100%, -100%);
-  transition: transform 0.01s $ease;
+  transform: translate3d(-100px, -100px, 0);
 }
 
 @keyframes romould {

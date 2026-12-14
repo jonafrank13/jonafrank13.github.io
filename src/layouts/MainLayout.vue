@@ -1,20 +1,30 @@
 <template>
   <q-layout view="lHh Lpr lFf" :class="$q.dark.isActive ? 'bg-background' : ''">
+    <a class="skip-link" href="#main-content" @click.prevent="focusMain">Skip to content</a>
+    <div ref="progressBar" class="scroll-progress" aria-hidden="true"></div>
+
     <q-drawer
       v-model="leftDrawerOpen"
       :width="280"
       :breakpoint="500"
       :class="$q.dark.isActive ? 'flex row bg-primary' : 'flex row'"
     >
-      <q-list style="flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch;">
+      <div class="drawer-scroll">
         <q-item-label
           header
-          class="text-grey-8 q-pb-none"
+          class="text-grey-8 q-pb-none drawer-header"
           :class="$q.dark.isActive ? 'bg-primary' : 'bg-white'"
-          style="position: sticky; top: 0;z-index: 9;"
         >
-          <div class="menu-img"></div>
+          <img
+            class="menu-img"
+            src="/jona-200.webp"
+            width="100"
+            height="100"
+            alt="Portrait of Jona Frank"
+            decoding="async"
+          />
           <div class="text-center text-bold text-secondary q-mt-md full-width text-h5">Jona Frank S</div>
+          <div class="text-center full-width text-caption text-bold text-accent q-mt-xs">{{ headline }}</div>
           <div class="text-center full-width" :class="$q.dark.isActive ? 'text-white' : 'text-primary'" style="font-size: 12px">Perpetual Philomath <br> Perennially Sanguine</div>
           <div class="text-center full-width q-py-xs">
             <type-writer
@@ -27,87 +37,101 @@
             />
           </div>
         </q-item-label>
-        <EssentialLink
-          v-for="link in essentialLinks"
-          :key="link.title"
-          v-bind="link"
-        />
-        <q-item>
-          <q-toggle
-            :model-value="$q.dark.isActive"
-            checked-icon="nights_stay"
-            color="black"
-            keep-color
-            class="text-accent toggle-btn"
-            unchecked-icon="wb_sunny"
-            :label="$q.dark.isActive ? 'Dark Mode' : 'Light Mode'"
-            @update:model-value="handlePallet()"
-          />
-        </q-item>
-        <q-item>
-          <q-btn
-            outline
-            class="full-width"
-            color="warning"
-            @click="$q.fullscreen.toggle()"
-            :icon="$q.fullscreen.isActive ? 'fullscreen_exit' : 'fullscreen'"
-            :label="$q.fullscreen.isActive ? 'Exit Fullscreen' : 'Go Fullscreen'"
-          />
-        </q-item>
-      </q-list>
+        <nav aria-label="Main">
+          <q-list>
+            <EssentialLink
+              v-for="link in essentialLinks"
+              :key="link.title"
+              v-bind="link"
+            />
+          </q-list>
+        </nav>
+        <q-list>
+          <q-item>
+            <q-toggle
+              :model-value="$q.dark.isActive"
+              checked-icon="nights_stay"
+              color="black"
+              keep-color
+              class="text-accent toggle-btn"
+              unchecked-icon="wb_sunny"
+              :label="$q.dark.isActive ? 'Dark Mode' : 'Light Mode'"
+              @update:model-value="handlePallet"
+            />
+          </q-item>
+          <q-item>
+            <q-btn
+              outline
+              class="full-width"
+              color="warning"
+              @click="$q.fullscreen.toggle()"
+              :icon="$q.fullscreen.isActive ? 'fullscreen_exit' : 'fullscreen'"
+              :label="$q.fullscreen.isActive ? 'Exit Fullscreen' : 'Go Fullscreen'"
+            />
+          </q-item>
+        </q-list>
+      </div>
       <div class="full-width flex column justify-end">
         <footer-link />
         <!-- DO NOT REMOVE THIS LINE -->
-        <div style="border-top: 0.5px solid white" class="text-center text-caption text-weight-thin">Made by - <a class="text-warning" href="https://jonafrank13.github.io/">Jona Frank</a> - Feb 2026</div>
+        <div style="border-top: 0.5px solid white" class="text-center text-caption text-weight-thin">Made by - <a class="text-warning" href="https://jonafrank13.github.io/">Jona Frank</a> - Dec 2026</div>
         <!-- DO NOT REMOVE THIS LINE -->
       </div>
     </q-drawer>
 
-    <q-page-container v-scroll="handleScroll" class="relative-position">
+    <q-page-container class="relative-position">
       <q-btn
         flat
         dense
         round
         icon="menu"
         color="secondary"
-        aria-label="Menu"
-        class="fixed-top-left animated infinite slow txt-shadow"
+        :aria-label="leftDrawerOpen ? 'Close navigation menu' : 'Open navigation menu'"
+        :aria-expanded="leftDrawerOpen ? 'true' : 'false'"
+        class="fixed-top-left animated infinite slow txt-shadow menu-btn"
         :class="menuClicked ? '' : 'heartBeat'"
         size="lg"
-        style="z-index: 10;padding-left: inherit;"
         @click="handleMenuClick"
       />
-      <router-view v-slot="{ Component }">
-        <transition
-          name="transitions"
-          enter-active-class="animated fadeInRight"
-          leave-active-class="animated fadeOutLeft"
-          mode="out-in"
-        >
-          <component :is="Component" />
-        </transition>
-      </router-view>
+      <div id="main-content" ref="mainEl" tabindex="-1" class="main-content">
+        <router-view v-slot="{ Component, route }">
+          <transition name="page" mode="out-in">
+            <component :is="Component" :key="route.path" />
+          </transition>
+        </router-view>
+      </div>
       <transition
         name="transitions"
         enter-active-class="animated slideInUp"
         leave-active-class="animated slideOutDown"
         mode="out-in"
       >
-        <q-page-sticky v-if="scrollPosition > 200" position="bottom-right" :offset="[15, 15]">
-          <q-btn fab-mini icon="keyboard_arrow_up" @click="window.scroll({ top: 0, behavior: 'smooth' });vibrate();" color="warning" />
+        <q-page-sticky v-if="showScrollTop" position="bottom-right" :offset="[15, 15]">
+          <q-btn fab-mini icon="keyboard_arrow_up" aria-label="Back to top" @click="scrollToTop" color="warning" />
         </q-page-sticky>
       </transition>
       <q-page-sticky v-if="isSpeechAvailable" position="bottom-left" :offset="[15, 15]">
-        <q-btn fab-mini ripple icon="mic" class="animated infinite slow" :class="speaking ? 'heartBeat' : ''" @click="speech();vibrate();" color="accent">
-           <q-tooltip class="bg-secondary">Speak!</q-tooltip>
+        <q-btn
+          fab-mini
+          ripple
+          icon="mic"
+          class="animated infinite slow"
+          :class="speaking ? 'heartBeat' : ''"
+          aria-label="Navigate by voice"
+          @click="speech();vibrate();"
+          color="accent"
+        >
+          <q-tooltip class="bg-secondary">Speak!</q-tooltip>
         </q-btn>
       </q-page-sticky>
-      <q-dialog v-model="speaking">
+      <q-dialog v-model="speaking" aria-labelledby="voice-dialog-title">
         <q-card>
-          <q-card-section class="text-center text-bold text-italic text-accent"><h5>{{currentCommand}}</h5></q-card-section>
+          <q-card-section class="text-center text-bold text-italic text-accent">
+            <h2 id="voice-dialog-title" class="text-h5 q-my-sm" aria-live="polite">{{ currentCommand || 'Listening…' }}</h2>
+          </q-card-section>
           <SineWave />
           <q-card-section class="text-center text-bold text-italic text-secondary">
-            <p>Try saying the section name like experience or about...</p>
+            <p>Try saying a section name, like experience or about...</p>
             <p>or try saying github...</p>
             <p>or try saying set to dark/light mode...</p>
           </q-card-section>
@@ -118,19 +142,19 @@
 </template>
 
 <script>
-import { defineComponent, ref, onMounted } from 'vue'
+import { defineComponent, defineAsyncComponent, ref, nextTick, onMounted, onBeforeUnmount, getCurrentInstance } from 'vue'
 import { useQuasar } from 'quasar'
 import { useRouter } from 'vue-router'
 import TypeWriter from 'components/TypeWriter.vue'
 import { utils } from 'src/mixins/utils'
-import SineWave from 'components/SineWave.vue'
 import FooterLink from 'components/FooterLink.vue'
 import EssentialLink from 'components/EssentialLink.vue'
-import { getCurrentInstance } from 'vue'
+import { roles, headline } from 'src/data/profile'
 
-const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-const recognition = SpeechRecognition ? new SpeechRecognition() : false
 const SPEECH_TIMEOUT = 2500
+const SCROLL_TOP_THRESHOLD = 200
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default defineComponent({
   name: 'MainLayout',
@@ -139,7 +163,8 @@ export default defineComponent({
     EssentialLink,
     FooterLink,
     TypeWriter,
-    SineWave
+    // only needed once the voice dialog opens
+    SineWave: defineAsyncComponent(() => import(/* webpackChunkName: "sine-wave" */ 'components/SineWave.vue'))
   },
 
   mixins: [utils],
@@ -147,17 +172,16 @@ export default defineComponent({
   setup () {
     const $q = useQuasar()
     const router = useRouter()
+    const instance = getCurrentInstance()
 
-    const scrollPosition = ref(0)
     const leftDrawerOpen = ref(false)
     const menuClicked = ref(false)
     const isSpeechAvailable = ref(false)
     const speaking = ref(false)
     const currentCommand = ref('')
-
-    const instance = getCurrentInstance();
-
-    const roles = ['Software Engineer', 'Software Consultant', 'Software Architect', 'Javascript Ninja', 'Technical Product Manager', 'Perpetual Philomath']
+    const showScrollTop = ref(false)
+    const progressBar = ref(null)
+    const mainEl = ref(null)
 
     const essentialLinks = [
       { title: 'Home', caption: 'Home Page', icon: 'home', link: '/' },
@@ -170,13 +194,50 @@ export default defineComponent({
       { title: 'Contact Details', caption: 'My contact details', icon: 'contact_phone', link: '/contact' }
     ]
 
-    function handlePallet () {
-      $q.dark.toggle()
-      localStorage.setItem('dark', $q.dark.isActive)
+    function setDark (value) {
+      const apply = () => {
+        $q.dark.set(value)
+        localStorage.setItem('dark', $q.dark.isActive)
+      }
+      // Cross-fade the theme change where the View Transitions API exists
+      if (document.startViewTransition && !prefersReducedMotion()) {
+        document.startViewTransition(async () => {
+          apply()
+          await nextTick()
+        })
+      } else {
+        apply()
+      }
     }
 
-    function handleScroll (pos) {
-      scrollPosition.value = pos
+    function handlePallet () {
+      setDark(!$q.dark.isActive)
+    }
+
+    // --- scroll: progress bar + back-to-top, at most one update per frame ---
+    let scrollFrame = 0
+    function updateScroll () {
+      scrollFrame = 0
+      const doc = document.documentElement
+      const max = doc.scrollHeight - window.innerHeight
+      const y = window.scrollY
+      if (progressBar.value) {
+        progressBar.value.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`
+      }
+      const show = y > SCROLL_TOP_THRESHOLD
+      if (show !== showScrollTop.value) showScrollTop.value = show
+    }
+    function onScroll () {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll)
+    }
+
+    function scrollToTop () {
+      instance.proxy.vibrate()
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+    }
+
+    function focusMain () {
+      if (mainEl.value) mainEl.value.focus()
     }
 
     function handleMenuClick () {
@@ -185,11 +246,16 @@ export default defineComponent({
       menuClicked.value = true
     }
 
-    function speech () {
-      recognition.lang = window.navigator.language
-      recognition.interimResults = true
-      speaking.value = true
+    // --- voice navigation ---
+    let recognition = null
 
+    function setupRecognition () {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+      recognition = new SpeechRecognition()
+      recognition.interimResults = true
+
+      // Listeners are added once; they used to be re-added on every mic press,
+      // which ran each command several times.
       recognition.addEventListener('speechend', () => {
         setTimeout(() => { speaking.value = false }, SPEECH_TIMEOUT)
       })
@@ -215,10 +281,18 @@ export default defineComponent({
           parseText && parseCommand(parseText)
           currentCommand.value = ''
         }, SPEECH_TIMEOUT)
-        recognition.stop()
       })
+    }
 
-      recognition.start()
+    function speech () {
+      if (!recognition) setupRecognition()
+      recognition.lang = window.navigator.language
+      speaking.value = true
+      try {
+        recognition.start()
+      } catch (e) {
+        // already listening
+      }
     }
 
     function parseCommand (command) {
@@ -254,38 +328,39 @@ export default defineComponent({
       }
 
       const linkMapper = {
-        lindedIn: 'https://www.linkedin.com/in/jonafrank13',
+        // was misspelled "lindedIn", so saying "linkedin" never worked
+        linkedIn: 'https://www.linkedin.com/in/jonafrank13',
         facebook: 'https://www.facebook.com/jonafrank139',
-        twitter: 'https://twitter.com/knarfjona',
+        twitter: 'https://x.com/knarfjona',
         instagram: 'https://www.instagram.com/jonafrank139/',
         github: 'https://github.com/jonafrank13'
       }
 
-      let recongnizedCommand = ''
+      let recognizedCommand = ''
       Object.entries(commandMapper).forEach(([key, commandKeyArray]) => {
-        if (commandKeyArray.some(v => command.toLowerCase().includes(v)) && !recongnizedCommand) {
-          recongnizedCommand = key
+        if (commandKeyArray.some(v => command.toLowerCase().includes(v)) && !recognizedCommand) {
+          recognizedCommand = key
         }
       })
 
-      if (recongnizedCommand) {
-        if (pathMapper[recongnizedCommand]) {
-          router.push(pathMapper[recongnizedCommand]).catch(err => {
+      if (recognizedCommand) {
+        if (pathMapper[recognizedCommand]) {
+          router.push(pathMapper[recognizedCommand]).catch(err => {
             console.warn(err)
           })
-        } else if (linkMapper[recongnizedCommand]) {
-          location.href = linkMapper[recongnizedCommand]
-        } else if (recongnizedCommand === 'darkMode') {
-          $q.dark.set(true)
-        } else if (recongnizedCommand === 'lightMode') {
-          $q.dark.set(false)
-        } else if (recongnizedCommand === 'fullScreenMode') {
+        } else if (linkMapper[recognizedCommand]) {
+          location.href = linkMapper[recognizedCommand]
+        } else if (recognizedCommand === 'darkMode') {
+          setDark(true)
+        } else if (recognizedCommand === 'lightMode') {
+          setDark(false)
+        } else if (recognizedCommand === 'fullScreenMode') {
           $q.fullscreen.request().then(() => {
             console.info('fullscreen enabled')
           }).catch(err => {
             console.warn('error going fullscreen', err)
           })
-        } else if (recongnizedCommand === 'smallScreenMode') {
+        } else if (recognizedCommand === 'smallScreenMode') {
           $q.fullscreen.exit().then(() => {
             console.info('fullscreen disabled')
           }).catch(err => {
@@ -305,38 +380,74 @@ export default defineComponent({
         localStorage.setItem('dark', true)
       }
       $q.dark.set(localStorage.getItem('dark') === 'true')
-      isSpeechAvailable.value = !!recognition
+      // the pre-boot background from index.html is no longer needed
+      document.documentElement.style.background = ''
+      document.documentElement.style.colorScheme = ''
+      isSpeechAvailable.value = !!(window.SpeechRecognition || window.webkitSpeechRecognition)
+      window.addEventListener('scroll', onScroll, { passive: true })
+      updateScroll()
+    })
+
+    onBeforeUnmount(() => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(scrollFrame)
     })
 
     return {
-      scrollPosition,
       leftDrawerOpen,
       menuClicked,
       isSpeechAvailable,
       speaking,
       currentCommand,
+      showScrollTop,
+      progressBar,
+      mainEl,
       roles,
+      headline,
       essentialLinks,
       handlePallet,
-      handleScroll,
       handleMenuClick,
-      speech,
-      window
+      scrollToTop,
+      focusMain,
+      speech
     }
   }
 })
 </script>
 
 <style lang="scss" scoped>
+.drawer-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.drawer-header {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+}
 .menu-img {
+  display: block;
   height: 100px;
   width: 100px;
-  margin: auto;
-  background: url('/jona.png') no-repeat;
-  background-size: cover;
-  margin-top: 20px;
+  margin: 20px auto 0;
+  object-fit: cover;
   border-radius: 50%;
   border: 2px solid white;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  &:hover {
+    transform: rotate(-6deg) scale(1.05);
+  }
+}
+.menu-btn {
+  z-index: 10;
+  padding-left: inherit;
+}
+.main-content {
+  display: block;
+  &:focus {
+    outline: none;
+  }
 }
 .toggle-btn {
   :deep(.q-toggle__inner) {

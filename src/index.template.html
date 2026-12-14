@@ -1,41 +1,78 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= htmlWebpackPlugin.options.productName %></title>
     <meta charset="utf-8">
-    <meta name="description" content="<%= htmlWebpackPlugin.options.productDescription %>">
-    <meta name="robots" content="index, follow" />
-    <meta name="image" property="og:image" content="https://jonafrank13.github.io/website.png">
-    <meta name="keywords" content="jona, frank, jona frank, architect, paypal, developer, techie, geek, senior developer">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://jonafrank13.github.io/">
-    <meta property="og:title" content="Jona Frank">
-    <meta property="og:description" content="Personal Website of Jona Frank (jona.mailbox@gmail.com)">
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://jonafrank13.github.io/">
-    <meta property="twitter:title" content="Jona Frank">
-    <meta property="twitter:description" content="Personal Website of Jona Frank (jona.mailbox@gmail.com)">
-    <meta property="twitter:image" content="https://jonafrank13.github.io/website.png">
+    <title>Jona Frank · Staff Software Engineer</title>
+    <meta name="description" content="Jona Frank, Staff Software Engineer at Coinbase with 13+ years building high-scale fintech products (onboarding, trading and payments) across Web, React Native and cloud infrastructure. Experience, skills and projects.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://jonafrank13.github.io/">
+    <meta name="keywords" content="jona, frank, jona frank, staff software engineer, coinbase, architect, paypal, developer, frontend architect, full-stack engineer, react, react native, typescript, node.js, system design, techie, geek, senior developer">
     <!-- DO NOT REMOVE THIS LINE -->
     <meta name="author" content="jona.mailbox@gmail.com">
     <!-- DO NOT REMOVE THIS LINE -->
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="color-scheme" content="dark light">
     <meta name="format-detection" content="telephone=no">
     <meta name="msapplication-tap-highlight" content="no">
-    <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width">
-    <link rel="icon" type="image/ico" href="icons/favicon.ico">
-    <link href="https://fonts.googleapis.com/css?family=Nunito&display=swap" rel="stylesheet">
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-163493750-1"></script>
+
+    <meta name="image" property="og:image" content="https://jonafrank13.github.io/website.png">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://jonafrank13.github.io/">
+    <meta property="og:title" content="Jona Frank · Staff Software Engineer">
+    <meta property="og:description" content="Personal website of Jona Frank (jona.mailbox@gmail.com), Staff Software Engineer at Coinbase.">
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://jonafrank13.github.io/">
+    <meta property="twitter:title" content="Jona Frank · Staff Software Engineer">
+    <meta property="twitter:description" content="Personal website of Jona Frank (jona.mailbox@gmail.com), Staff Software Engineer at Coinbase.">
+    <meta property="twitter:image" content="https://jonafrank13.github.io/website.png">
+
+    <link rel="icon" type="image/ico" href="/icons/favicon.ico">
+    <!-- Start the font and hero-image downloads before the JS bundle asks for them -->
+    <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" as="image" href="/JONA-640.webp" imagesrcset="/JONA-320.webp 320w, /JONA-640.webp 640w" imagesizes="276px" fetchpriority="high">
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Jona Frank",
+        "url": "https://jonafrank13.github.io/",
+        "image": "https://jonafrank13.github.io/JONA-640.webp",
+        "jobTitle": "Staff Software Engineer",
+        "worksFor": { "@type": "Organization", "name": "Coinbase" },
+        "alumniOf": [
+          { "@type": "CollegeOrUniversity", "name": "Anna University (St. Joseph's College of Engineering)" }
+        ],
+        "hasOccupation": {
+          "@type": "Occupation",
+          "name": "Staff Software Engineer",
+          "skills": "Frontend architecture, system design, React, React Native, TypeScript, JavaScript, Node.js, GraphQL, Go, Java, microservices, AWS, CI/CD, web performance, accessibility, design systems, A/B testing, technical leadership, mentoring, hiring"
+        },
+        "knowsAbout": ["Frontend Architecture", "System Design", "React", "React Native", "TypeScript", "Node.js", "GraphQL", "Microservices", "AWS", "Web Performance", "Fintech", "Payments", "Technical Leadership"],
+        "sameAs": [
+          "https://www.linkedin.com/in/jonafrank13",
+          "https://github.com/jonafrank13",
+          "https://x.com/knarfjona"
+        ]
+      }
+    </script>
+
+    <!-- Paint the saved theme's background before the app boots (no white flash) -->
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'UA-163493750-1');
+      try {
+        var dark = localStorage.getItem('dark') !== 'false'
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        if (dark) document.documentElement.style.background = '#000'
+      } catch (e) { document.documentElement.style.background = '#000' }
     </script>
   </head>
   <body>
     <!-- DO NOT touch the following DIV -->
     <div id="q-app"></div>
-    <footer style="display: none;">AUTHOR: JONA FRANK :: LAST UPDATED: 2021</footer>
+    <noscript>This site needs JavaScript. Find Jona on LinkedIn: https://www.linkedin.com/in/jonafrank13</noscript>
+    <footer style="display: none;">AUTHOR: JONA FRANK :: LAST UPDATED: Dec 2026</footer>
   </body>
 </html>

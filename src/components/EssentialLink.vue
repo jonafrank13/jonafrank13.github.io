@@ -1,15 +1,14 @@
 <template>
   <q-item
     clickable
-    tag="a"
     :to="link"
     exact
     active-class="highlight"
-    class="q-py-md"
+    class="q-py-md nav-link"
     @click="vibrate"
   >
     <q-item-section v-if="icon" avatar>
-      <q-icon :name="icon" color="warning" />
+      <q-icon :name="icon" color="warning" class="nav-link__icon" aria-hidden="true" />
     </q-item-section>
     <q-item-section>
       <q-item-label class="text-accent text-bold">{{ title }}</q-item-label>
@@ -54,5 +53,12 @@ export default defineComponent({
 .highlight {
   background: rgba($secondary, 0.4);
   pointer-events: none;
+}
+.nav-link__icon {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover .nav-link__icon,
+.nav-link:focus-visible .nav-link__icon {
+  transform: translate3d(4px, 0, 0) scale(1.12);
 }
 </style>

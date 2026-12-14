@@ -14,19 +14,27 @@ module.exports = configure(function (/* ctx */) {
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-webpack/boot-files
     boot: [
-      'addressbar-color'
+      'addressbar-color',
+      'icons', // tree-shaken SVG icons instead of the full Material Icons webfont
+      'reveal', // v-reveal scroll animations
+      'tilt', // v-tilt pointer-follow card tilt (desktop only)
+      { path: 'easter-eggs', server: false }
     ],
 
     // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-css
     css: [
-      'app.sass'
+      'app.scss'
     ],
 
     // https://github.com/quasarframework/quasar/tree/dev/extras
-    extras: [
-      'roboto-font',
-      'material-icons'
-    ],
+    // Fonts are self-hosted (public/fonts) and icons are SVG, so no extras are needed.
+    extras: [],
+
+    // Disable Quasar's single "vendor" chunk (it pulls every route's dependencies
+    // into the first page load); splitChunks is configured in build.chainWebpack.
+    vendor: {
+      disable: true
+    },
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-build
     build: {
@@ -49,14 +57,45 @@ module.exports = configure(function (/* ctx */) {
       // preloadChunks: true,
       // showProgress: false,
       // gzip: true,
-      // analyze: true,
+
+      // `ANALYZE=1 npx quasar build` writes dist/bundle-report.html
+      analyze: process.env.ANALYZE
+        ? { analyzerMode: 'static', reportFilename: '../bundle-report.html', openAnalyzer: false }
+        : false,
 
       // Options below are automatically set depending on the env, set them if you want to override
       // extractCSS: false,
 
       // https://v2.quasar.dev/quasar-cli-webpack/handling-webpack
       // "chain" is a webpack-chain object https://github.com/neutrinojs/webpack-chain
-      // chainWebpack (chain) {}
+      chainWebpack (chain) {
+        chain.optimization.splitChunks({
+          chunks: 'all',
+          cacheGroups: {
+            // Vue, router and the Quasar runtime change rarely: keep them in one
+            // long-term-cacheable chunk that every page needs.
+            framework: {
+              name: 'framework',
+              test: /[\\/]node_modules[\\/](@vue|vue|vue-router|quasar[\\/]src[\\/](install-quasar|vue-plugin|plugins|utils|composables)|core-js)[\\/]/,
+              chunks: 'initial',
+              priority: 20,
+              enforce: true
+            },
+            // Everything else from node_modules stays with the route that uses it
+            // (e.g. device-detector-js only loads on /you).
+            defaultVendors: {
+              test: /[\\/]node_modules[\\/]/,
+              priority: -10,
+              reuseExistingChunk: true
+            },
+            default: {
+              minChunks: 2,
+              priority: -20,
+              reuseExistingChunk: true
+            }
+          }
+        })
+      }
     },
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-js#Property%3A-devServer
@@ -74,7 +113,7 @@ module.exports = configure(function (/* ctx */) {
         dark: true
       },
 
-      iconSet: 'material-icons', // Quasar icon set
+      iconSet: 'svg-material-icons', // Quasar icon set (SVG, tree-shaken)
       lang: 'en-US', // Quasar language pack
 
       // For special cases outside of where the auto-import strategy can have an impact
@@ -95,7 +134,8 @@ module.exports = configure(function (/* ctx */) {
 
     // animations: 'all', // --- includes all animations
     // https://quasar.dev/options/animations
-    animations: 'all',
+    // Only the animate.css animations the site actually uses (was 'all', ~70KB of CSS)
+    animations: ['heartBeat', 'bounceIn', 'bounceOut', 'slideInUp', 'slideOutDown'],
 
     // https://v2.quasar.dev/quasar-cli-webpack/developing-ssr/configuring-ssr
     ssr: {
