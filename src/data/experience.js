@@ -5,16 +5,20 @@
 //  - highlights: the key wins, shown up front as chips (icon + short text)
 //  - sections: the full detail, shown in an expandable panel
 // Items are plain strings; an item written as { html } may contain links or emphasis.
+// Internal project / metric names are deliberately kept out (described generically).
+
+// Point of reference for every number and claim on the Experience page
+export const figuresAsOf = 'Dec 2026'
 
 export const impactStats = [
-  { value: 14, prefix: '$', suffix: 'M+/yr', label: 'revenue directly attributed at Coinbase', icon: 'trending_up' },
-  { value: 1, prefix: '~$', suffix: 'M/yr', label: 'CI & cloud savings realized', icon: 'savings' },
-  { value: 63, suffix: '+', label: 'growth experiments shipped (~85% stat-sig positive)', icon: 'insights' },
-  { value: 1880, suffix: '+', label: 'merged pull requests across 22 repos', icon: 'code' },
-  { value: 6600, suffix: '+', label: 'peer code reviews across 73 repos', icon: 'rate_review' },
-  { value: 50, prefix: '~', label: 'engineers mentored', icon: 'groups' },
-  { value: 9, label: 'engineers in the largest team I have led', icon: 'supervisor_account' },
-  { value: 13, suffix: '+', label: 'years building software professionally', icon: 'timeline' }
+  { value: 14, prefix: '$', suffix: 'M+/yr', label: 'revenue directly attributed', scope: 'Coinbase', icon: 'trending_up' },
+  { value: 1, prefix: '~$', suffix: 'M/yr', label: 'CI & cloud savings realized', scope: 'Coinbase', icon: 'savings' },
+  { value: 63, suffix: '+', label: 'growth experiments shipped (~85% stat-sig positive)', scope: 'Coinbase', icon: 'insights' },
+  { value: 1880, suffix: '+', label: 'merged pull requests across 22 repos', scope: 'Coinbase', icon: 'code' },
+  { value: 6600, suffix: '+', label: 'peer code reviews across 73 repos', scope: 'Coinbase', icon: 'rate_review' },
+  { value: 50, prefix: '~', label: 'engineers mentored', scope: 'Career-wide', icon: 'groups' },
+  { value: 9, label: 'engineers in the largest team I have led', scope: 'Career-wide', icon: 'supervisor_account' },
+  { value: 13, suffix: '+', label: 'years building software professionally', scope: 'Career-wide', icon: 'timeline' }
 ]
 
 export const jobs = [
@@ -27,13 +31,13 @@ export const jobs = [
     badge: 'Promoted Q1 2025',
     summary: 'Promoted from Senior (IC5) to Staff (IC6) in Q1 2025 on the strength of demonstrated full-stack expertise and consistently top ratings (Manager Star Award, High Impact Award). As a Staff engineer and technical leader in the international Product Engineering & Design (PED) org, I build high-scale consumer and trading products across Web, React Native and cloud infrastructure for the world\'s second-largest cryptocurrency exchange.',
     highlights: [
-      { icon: 'trending_up', text: '+$6.88M/yr from the Quick Buy Nudge' },
-      { icon: 'trending_up', text: '+$2.6M/yr from Timeboxed Incentives' },
+      { icon: 'trending_up', text: '+$6.88M/yr from an in-app purchase prompt' },
+      { icon: 'trending_up', text: '+$2.6M/yr from time-limited user incentives' },
       { icon: 'savings', text: '~$1M/yr CI & cloud savings realized across 950 repos' },
-      { icon: 'speed', text: '−33% P95 load time, −90% formatting CPU (Advanced Markets)' },
-      { icon: 'rocket_launch', text: 'End-to-end Web & Mobile lead, Deribit Dated Futures (329 PRs)' },
-      { icon: 'tune', text: 'Client Config Framework adopted by 15 teams (80+ configs)' },
-      { icon: 'verified', text: 'Core build of an LLM-driven Playwright QA platform (11+ PRs)' },
+      { icon: 'speed', text: '−33% P95 load time, −90% formatting CPU on a trading web app' },
+      { icon: 'rocket_launch', text: 'End-to-end Web & Mobile lead for a derivatives trading launch (329 PRs)' },
+      { icon: 'tune', text: 'Client configuration framework adopted by 15 teams (80+ configs)' },
+      { icon: 'verified', text: 'Core build of the AI QA Agent (11+ PRs)' },
       { icon: 'phone_android', text: 'Now: AI-assisted rewrite of the React Native app into native code' },
       { icon: 'groups', text: 'Ran a 5-engineer pod; managed interns; Frontend Hiring DRI' }
     ],
@@ -43,19 +47,19 @@ export const jobs = [
         icon: 'trending_up',
         items: [
           'Drove product enhancements that account for $14M+ a year (~$13.9M) in directly attributed revenue (2023–2025), through strategic feature launches, process optimizations, performance improvements and critical bug fixes.',
-          'Quick Buy Nudge (2025): +$6.88M/yr in incremental revenue (+0.14% SWI), +1.40% consumer first traders and +8,568 quarterly MATUs.',
-          'Timeboxed Incentives (2025): +$2.6M/yr revenue uplift, +4.18% consumer first buyers and +3.71% consumer first traders.'
+          'An in-app purchase prompt (2025): +$6.88M/yr in incremental revenue, +1.40% first-time traders and +8.5K quarterly active traders.',
+          'Time-limited user incentives (2025): +$2.6M/yr revenue uplift, +4.18% first-time buyers and +3.71% first-time traders.'
         ]
       },
       {
         title: 'Product launches & platforms',
         icon: 'rocket_launch',
         items: [
-          'Web & Mobile end-to-end lead for Deribit Dated Futures (2026): 329 PRs across the trading lifecycle, order entry, positions, migrations and entry-gateway routing.',
-          'Web lead for the NUX Homepage & Activation Checklist Redesign (2026): Phase 1 shipped in 4 days, 85+ PRs.',
-          'Shipped AU / UK / EU International Derivatives and India Digilocker (2026); closed 214 Linear issues (98.2%) and merged 580+ bug-fix PRs.',
+          'Web & Mobile end-to-end lead for a derivatives (futures) trading launch (2026): 329 PRs across the trading lifecycle, order entry, positions, migrations and order routing.',
+          'Web lead for a new-user homepage and activation redesign (2026): first phase shipped in 4 days, 85+ PRs.',
+          'Shipped international derivatives in Australia, the UK and the EU, plus digital-ID onboarding in India (2026); closed 214 tracked issues (98.2%) and merged 580+ bug-fix PRs.',
           'Currently working on an AI-assisted rewrite of the Coinbase React Native app into native code (Kotlin / Jetpack Compose).',
-          'Built a Client Config Framework adopted by 15 teams (80+ configs), took Unified Trading Portfolio (UTP) and Margin Ratio 2.0 to 100% rollout, shipped MiCA EU disclosures in 2 days and delivered India Digilocker onboarding (2025).'
+          'Built a client configuration framework adopted by 15 teams (80+ configs), took a unified trading-portfolio view and a margin-calculation upgrade to 100% rollout, shipped EU regulatory disclosures in 2 days and delivered digital-ID onboarding in India (2025).'
         ]
       },
       {
@@ -65,18 +69,18 @@ export const jobs = [
           'Audited $2.98M/yr of CI/CD NAT Gateway spend across 950 repositories (2026, with AI-assisted analysis), then merged 5 cross-repo fixes that realize ~$1M a year (~$888K–$968K).',
           'Those fixes include ~$760K/yr from React Native S3 archive caching (NAT data transfer −87%, from 68 to 9 GB per run; CI runtime −37%, from 27 to 17 minutes), $110K–$190K/yr from removing redundant re-clones across 74 workflows, and a −91% GraphQL CI job runtime (80s → 7s).',
           'Identified a further ~$578K–$733K/yr in open, CI-tested PRs and $0.5M–$1.4M/yr in Datadog RUM observability proposals.',
-          'Cut P95 load time on Advanced Markets web by 33% (−2.1s, 6.3s → 4.2s) and formatting CPU by 90% (2026).'
+          'Cut P95 load time on a trading web app by 33% (−2.1s, 6.3s → 4.2s) and formatting CPU by 90% (2026).'
         ]
       },
       {
         title: 'AI tooling & developer productivity',
         icon: 'smart_toy',
         items: [
-          'Led the core technical implementation (11+ merged PRs) of a 24/7 QA testing platform that drives a browser with Playwright and an LLM reasoning loop, integrated with BrowserStack, aiming to replace 75% of manual testing across international markets and cut manual QA effort.',
+          'Led the core technical implementation (11+ merged PRs) of the AI QA Agent, a 24/7 testing platform that drives a browser with Playwright and an LLM reasoning loop, integrated with BrowserStack, aiming to replace 75% of manual testing across international markets and cut manual QA effort.',
           'Built its remote server mode and full-duplex WebSocket layer, which streams real-time step reasoning, before/after screenshots and on-demand test reports, plus country-pool account restrictions and the web UI integration (dark mode included). Guided two interns on the platform and drove cross-org demos and international dogfooding.',
-          'Wrote an architecture proposal for a Frontend Visualizer MCP server ("Mock, Compare, Perfect", 2026) to give AI coding agents visual feedback through four capabilities: headless component rendering, pixel-level visual regression diffing, design-system token compliance checks and Figma / Linear spec comparison.',
+          'Wrote an architecture proposal for an MCP server (2026) to give AI coding agents visual feedback through four capabilities: headless component rendering, pixel-level visual regression diffing, design-system token compliance checks and design-spec comparison.',
           'Used AI-assisted workflows to sustain multi-stack delivery across Web, React Native, Go and CI, peaking at 315 PRs in a month with a 96.7% merge rate (2026).',
-          'Fixed agent-compatibility issues in the main web repository (AGENTS.md), wrote reusable MCP-driven operational prompts and runbooks (a dev → prod replication workflow for dynamic presentations was adopted by teammates as a reusable skill) and used AI assistance for incident root-cause analyses.',
+          'Fixed agent-compatibility issues in the main web repository (AGENTS.md), wrote reusable MCP-driven operational prompts and runbooks (one dev → prod replication workflow was adopted by teammates as a reusable skill) and used AI assistance for incident root-cause analyses.',
           'Cut my AI token usage by 70% by routing through an MCP gateway, and shared the setup with the team.',
           'Gave frontend architecture guidance for an AI assistant framework integration (2025), took part in AI-first offsites and "prompt-to-PR" speedruns, and contributed to Staff-level discussions on AI code-review governance (automation balanced with human-in-the-loop security reviews).'
         ]
@@ -85,8 +89,8 @@ export const jobs = [
         title: 'Leadership, mentorship & hiring',
         icon: 'groups',
         items: [
-          'Led a full-stack engineering team of 4, and ran sprints for a 5-engineer cross-functional pod (NUX UX pod, 2025), championing technical excellence, agile methodologies and collaborative problem-solving.',
-          'Completed Intern Manager Training and directly managed and guided interns (QA platform and NUX Guided Experience); served as technical lead / DRI across multi-engineer launches.',
+          'Led a full-stack engineering team of 4, and ran sprints for a 5-engineer cross-functional pod (new-user experience, 2025), championing technical excellence, agile methodologies and collaborative problem-solving.',
+          'Completed Intern Manager Training and directly managed and guided interns (the AI QA Agent and a guided onboarding experience); served as technical lead / DRI across multi-engineer launches.',
           'Split my time roughly 50% hands-on coding, 30% high-level architecture and 20% people management.',
           'Mentored ~50 engineers, supporting 2 IC4 → IC5 promotions and backend → full-stack transitions, and cut frontend ramp-up to under a week with a knowledge-transfer library.',
           'Frontend Hiring DRI: authored the L5/L6 frontend hiring standards and run coding and system-design interviews. Also APAC ERG Lead and founder of the India Frontend Fellowship.'
@@ -136,7 +140,7 @@ export const jobs = [
     period: 'Nov 2021 – Dec 2024',
     duration: '3 yrs 1 mo',
     highlights: [
-      { icon: 'trending_up', text: '+$4.4M/yr and PV → TE conversion 33.75% → 51.14% (Global Onboarding redesign)' },
+      { icon: 'trending_up', text: '+$4.4M/yr and onboarding conversion 33.75% → 51.14% (global onboarding redesign)' },
       { icon: 'insights', text: '63+ experiments, ~85% stat-sig positive (up to +38% trade eligibility)' },
       { icon: 'devices', text: '>50% lower maintenance cost with shared web-for-mobile onboarding' },
       { icon: 'speed', text: '−84% UI render latency (8s → 550ms) via list virtualization' },
@@ -150,13 +154,13 @@ export const jobs = [
         title: 'Highlights',
         icon: 'emoji_events',
         items: [
-          'Global Onboarding Vision Redesign (2023–2024): led a 3-quarter, multi-country redesign that delivered a +$4.4M/yr revenue uplift and raised global Phone-Verified → Trade-Eligible (PV → TE) conversion from 33.75% to 51.14% (+17.4 pp).',
-          'Experimentation velocity (2022–2025): shipped 63+ experiments, about 10% of the International org\'s volume, ~85% of them stat-sig positive. Wins include +38% TE (Web OAuth / Google signup), +21.59% TE (Learning Rewards eligibility), +13.05% first traders and +8.3% TE (POA error guidance), +6.07% user revenue (Fiat Lite removal), +5.85% signups (Unified Signup redirect) and a +90% Singapore onboarding success-rate fix.',
-          'Project Halving (2023–2024): a shared web-code-for-mobile onboarding architecture that cut maintenance and rollout costs by more than 50% and shrank mobile release cycles to under 30 minutes.',
-          'Client speed & reliability: −84% UI render latency (8s → 550ms) through list virtualization (2024), −10% mobile binary size through IDV SDK optimization (2023–2024), and ~100K+ production error logs a week eliminated with Bugsnag monitoring and graceful degradation.',
-          'Reusable platforms (2023–2024): the UserGuidance npm package (5 core flows); app-wide UK FinProm compliance banners (6 components, 7 teams, shipped in 3 days against a 7-week estimate); RAT Spot Promos & VIP Tiers (2–3 weeks against a 4-week to 3-month estimate); Unified Signup, OIDC (Google / Apple) and the Account Closure decomposition.',
+          'Global onboarding redesign (2023–2024): led a 3-quarter, multi-country redesign that delivered a +$4.4M/yr revenue uplift and raised global verified-to-trade-ready conversion from 33.75% to 51.14% (+17.4 pp).',
+          'Experimentation velocity (2022–2025): shipped 63+ experiments, about 10% of the International org\'s volume, ~85% of them stat-sig positive. Wins include +38% trade-ready users (Google sign-up on web), +21.59% trade-ready users (rewards eligibility), +13.05% first-time traders and +8.3% trade-ready users (clearer document-error guidance), +6.07% revenue per user (removing a legacy payment flow), +5.85% sign-ups (a unified sign-up redirect) and a +90% onboarding success-rate fix in one market.',
+          'Shared web-for-mobile architecture (2023–2024): onboarding code shared between web and mobile that cut maintenance and rollout costs by more than 50% and shrank mobile release cycles to under 30 minutes.',
+          'Client speed & reliability: −84% UI render latency (8s → 550ms) through list virtualization (2024), −10% mobile binary size through identity-verification SDK optimization (2023–2024), and ~100K+ production error logs a week eliminated with Bugsnag monitoring and graceful degradation.',
+          'Reusable platforms (2023–2024): a shared user-guidance npm package (5 core flows); app-wide UK financial-promotion compliance banners (6 components, 7 teams, shipped in 3 days against a 7-week estimate); promotions and VIP-tier features (2–3 weeks against a 4-week to 3-month estimate); a unified sign-up flow, Google / Apple sign-in (OIDC) and an account-closure decomposition.',
           'Helped lift the Play Store rating to 4.6★, which earned a CEO shoutout.',
-          '12+ regional market and regulatory launches (2021–2022): UK FCA, Germany Solaris BankIdent, Singapore Singpass, EU / SG / NL Travel Rules, Japan (Katakana), Turkey (in 1–3 days against a 2–3 week estimate), Australia, France and Kenya; plus Coinbase Wallet DApp browser improvements.',
+          '12+ regional market and regulatory launches (2021–2022) across the UK, Germany, Singapore, the EU and the Netherlands, Japan, Turkey (in 1–3 days against a 2–3 week estimate), Australia, France and Kenya, including national digital-ID verification, travel-rule compliance and local-script support; plus wallet dApp-browser improvements.',
           'Recognition: 3× Security Hall of Fame, Hack Day 2022 winner and 2nd place in the company-wide Cybersecurity CTF 2024.'
         ]
       },
@@ -189,7 +193,7 @@ export const jobs = [
       { icon: 'security', text: 'Won PayPal\'s Capture the Flag (CTF 2020) security competition' },
       { icon: 'emoji_events', text: 'Nominated for "Heroes of 2020" (best employee) within 5 months' },
       { icon: 'military_tech', text: 'Spot Award 2021' },
-      { icon: 'code', text: '2nd-highest all-time contributor to the Resolution Center app' },
+      { icon: 'code', text: '2nd-highest all-time contributor to a core disputes application' },
       { icon: 'hub', text: 'Services handling millions of transactions & billions of requests a day' },
       { icon: 'account_tree', text: 'Drove the org\'s APIs towards level 3 API maturity' }
     ],
@@ -199,7 +203,7 @@ export const jobs = [
           'Architected, led and built highly distributed, scalable full-stack applications and services that handle millions of transactions and billions of requests a day.',
           'Maintained and developed applications for the global fraud, risk and disputes platform.',
           'Hands-on coding with Node, React, TypeScript, GraphQL and Java (APIs).',
-          'Second-highest code contributor (by both commits and code) to the resolutioncenter application since its inception in 2013, before I joined.',
+          'Second-highest code contributor (by both commits and code) to the core disputes-resolution application since its inception in 2013, before I joined.',
           'Drove every API in the org towards level 3 of the API maturity model.',
           'Worked with site reliability engineers (SREs) towards four-nines (99.99%) availability for every service the team owned.',
           'Guided and supported the team: better coding practices, code efficiency and code reviews, adopting bleeding-edge methodologies, technologies and stacks, unblocking critical tasks and boosting team morale.',

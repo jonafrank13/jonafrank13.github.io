@@ -38,13 +38,20 @@
             class="impact-card lift"
             :class="$q.dark.isActive ? 'bg-primary' : 'bg-white'"
           >
-            <span class="impact-icon"><q-icon :name="stat.icon" size="22px" aria-hidden="true" /></span>
+            <div class="impact-top">
+              <span class="impact-icon"><q-icon :name="stat.icon" size="22px" aria-hidden="true" /></span>
+              <span class="impact-scope" :class="{ 'impact-scope--company': stat.scope !== 'Career-wide' }">{{ stat.scope }}</span>
+            </div>
             <div class="impact-value text-warning">
               <count-up :value="stat.value" :decimals="stat.decimals || 0" :prefix="stat.prefix || ''" :suffix="stat.suffix || ''" />
             </div>
             <div class="impact-label">{{ stat.label }}</div>
           </li>
         </ul>
+        <p v-reveal class="figures-note">
+          <q-icon name="event" size="16px" aria-hidden="true" />
+          Note: all figures and claims on this page are as of {{ figuresAsOf }}. Each card is tagged with the company the stat comes from; career-wide stats span every role.
+        </p>
       </section>
 
       <section aria-labelledby="work-title" class="q-mt-xl">
@@ -82,7 +89,7 @@
 import { defineComponent, ref } from 'vue'
 import CountUp from 'components/CountUp.vue'
 import ExperienceItem from 'components/ExperienceItem.vue'
-import { impactStats, jobs, gigs } from 'src/data/experience'
+import { impactStats, jobs, gigs, figuresAsOf } from 'src/data/experience'
 import { summary } from 'src/data/profile'
 
 export default defineComponent({
@@ -94,7 +101,7 @@ export default defineComponent({
     const toggleAll = () => { allOpen.value = !allOpen.value }
     // print styles already reveal every collapsed panel
     const printPage = () => window.print()
-    return { impactStats, jobs, gigs, summary, allOpen, toggleAll, printPage }
+    return { impactStats, jobs, gigs, figuresAsOf, summary, allOpen, toggleAll, printPage }
   }
 })
 </script>
@@ -163,6 +170,38 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
     &:hover .impact-icon {
       transform: rotate(-8deg) scale(1.1);
     }
+  }
+}
+.impact-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.impact-scope {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--chip-grey);
+  border: 1px solid currentColor;
+  white-space: nowrap;
+  &--company {
+    color: var(--chip-blue);
+  }
+}
+.figures-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--chip-grey);
+  .q-icon {
+    margin-top: 2px;
+    flex: none;
   }
 }
 .impact-icon {

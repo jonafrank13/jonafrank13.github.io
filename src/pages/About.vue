@@ -38,6 +38,7 @@
                 <q-icon :name="h.icon" size="18px" aria-hidden="true" class="q-mr-xs" />{{ h.text }}
               </li>
             </ul>
+            <p class="figures-note">Figures as of {{ figuresAsOf }}.</p>
             <router-link to="/experience" class="text-secondary text-bold more-link">See the full story on the Experience page →</router-link>
           </section>
 
@@ -68,6 +69,7 @@
 import { defineComponent, ref } from 'vue'
 import { utils } from 'src/mixins/utils'
 import { summary, careerHighlights as highlights } from 'src/data/profile'
+import { figuresAsOf } from 'src/data/experience'
 
 export default defineComponent({
   name: 'About',
@@ -102,7 +104,7 @@ export default defineComponent({
       'Career goals: in the short term, a technical product manager / engineering manager role (owning products and features); in the long term, CTO.'
     ]
 
-    return { is_personal, quotes, motto, highlights, acumen, summary }
+    return { is_personal, quotes, motto, highlights, acumen, summary, figuresAsOf }
   }
 })
 </script>
@@ -160,6 +162,12 @@ export default defineComponent({
   color: var(--chip-blue);
   font-size: 13px;
   font-weight: 700;
+}
+.figures-note {
+  margin: 10px 0 6px;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--chip-grey);
 }
 .more-link {
   text-decoration: none;

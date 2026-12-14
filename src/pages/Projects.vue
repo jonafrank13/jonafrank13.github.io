@@ -4,7 +4,12 @@
       eyebrow="Things I've built"
       title="Projects"
       subtitle="Side projects, experiments and client work from outside the day job: PWAs, Vue apps, a SQL playground and an eye-gesture interface."
-    />
+    >
+      <p class="pre-ai-note">
+        <q-icon name="code" size="18px" aria-hidden="true" />
+        Every project here was built pre-AI: hand-written, without AI coding assistants.
+      </p>
+    </page-hero>
 
     <div class="page-wrap">
       <div class="section-head">
@@ -27,7 +32,10 @@
               <span class="project__date">{{ project.date }}</span>
             </div>
             <div class="project__body">
-              <span class="project__badge">Recent</span>
+              <div class="project__tags">
+                <span class="project__badge">Recent</span>
+                <span class="project__preai">Pre-AI build</span>
+              </div>
               <h3 class="project__name">
                 <a :href="project.link" target="_blank" rel="noopener" class="project__link">
                   {{ project.name }}<span class="visually-hidden"> (opens in a new tab)</span>
@@ -61,6 +69,7 @@
               <span class="project__date">{{ project.date }}</span>
             </div>
             <div class="project__body">
+              <span class="project__preai">Pre-AI build</span>
               <h3 class="project__name">
                 <a :href="project.link" target="_blank" rel="noopener" class="project__link">
                   {{ project.name }}<span class="visually-hidden"> (opens in a new tab)</span>
@@ -270,6 +279,33 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
       font-size: 1.45rem;
     }
   }
+}
+.project__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.project__preai {
+  align-self: flex-start;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--chip-grey);
+  border: 1px solid currentColor;
+}
+.pre-ai-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: 1px solid rgba(125, 125, 125, 0.35);
 }
 .project__badge {
   align-self: flex-start;

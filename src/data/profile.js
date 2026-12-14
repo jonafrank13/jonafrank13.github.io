@@ -71,9 +71,9 @@ export const careerHighlights = [
   { icon: 'insights', text: '63+ growth experiments shipped, ~85% stat-sig positive' },
   { icon: 'savings', text: '~$1M/yr in CI & cloud savings realized, $2M+ more identified' },
   { icon: 'speed', text: '−33% P95 load time and −84% UI render latency' },
-  { icon: 'rocket_launch', text: 'End-to-end Web & Mobile lead for Deribit Dated Futures' },
+  { icon: 'rocket_launch', text: 'End-to-end Web & Mobile lead for a derivatives trading launch' },
   { icon: 'public', text: '12+ international market & regulatory launches' },
-  { icon: 'verified', text: 'Led the core build of an LLM-driven Playwright QA testing platform' },
+  { icon: 'verified', text: 'Led the core build of the AI QA Agent (LLM + Playwright)' },
   { icon: 'supervisor_account', text: 'Led teams of up to 9 engineers' },
   { icon: 'groups', text: 'Mentored ~50 engineers; Frontend Hiring DRI' }
 ]
