@@ -1,7 +1,32 @@
 // Side projects shown on the Projects page. `img` is the basename of the
-// 300w / 600w WebP screenshots in /public. `featured` ones get the wide cards.
+// 300w / 600w WebP screenshots in /public. `featured` ones get the wide cards;
+// `imgPos` (optional) sets which part of the screenshot stays visible when
+// the card crops it. `isNew` ones are highlighted in their own section at the top.
+// `aiBuilt` ones were built with AI (Claude); the rest are pre-AI builds.
 
 export const projects = [
+  {
+    name: 'Tokigami',
+    date: 'December 2026',
+    desc: 'A Japanese woodblock watch face for Wear OS. Its paper layers shift as you tilt your wrist. It has 16 colour themes, 5 scenes, ornate hands and 8 complications, and an always-on mode.',
+    link: 'https://jonafrank13.github.io/tokigami/',
+    img: 'tokigami',
+    imgPos: 'left center',
+    featured: true,
+    isNew: true,
+    aiBuilt: true
+  },
+  {
+    name: 'Tiny Flyers',
+    date: 'December 2026',
+    desc: 'Nine offline toddler games for travel: picture cards, shadow match, memory pairs, counting, colouring and more. It installs as an app on phones, iPads and computers, with no ads and no tracking.',
+    link: 'https://jonafrank13.github.io/toddler-games/',
+    img: 'tinyflyers',
+    imgPos: 'left center',
+    featured: true,
+    isNew: true,
+    aiBuilt: true
+  },
   {
     name: 'SQL Playground',
     date: 'September 2025',

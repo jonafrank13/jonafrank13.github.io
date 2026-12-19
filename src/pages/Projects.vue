@@ -3,21 +3,22 @@
     <page-hero
       eyebrow="Things I've built"
       title="Projects"
-      subtitle="Side projects, experiments and client work from outside the day job: PWAs, Vue apps, a SQL playground and an eye-gesture interface."
+      subtitle="Side projects, experiments and client work from outside the day job: a Wear OS watch face, toddler games, PWAs, Vue apps, a SQL playground and an eye-gesture interface."
     >
       <p class="pre-ai-note">
         <q-icon name="code" size="18px" aria-hidden="true" />
-        Every project here was built pre-AI: hand-written, without AI coding assistants.
+        The new projects were built with AI (Claude). Everything else is a pre-AI build, hand-written without AI coding assistants.
       </p>
     </page-hero>
 
     <div class="page-wrap">
+      <template v-for="group in featuredGroups" :key="group.title">
       <div class="section-head">
-        <h2 v-reveal class="heading-sweep">Featured</h2>
+        <h2 v-reveal class="heading-sweep">{{ group.title }}</h2>
       </div>
-      <ul class="featured-grid">
-        <li v-for="(project, i) in featured" :key="project.name" v-reveal="i">
-          <article v-tilt="4" class="project project--featured glass-card glow-border lift">
+      <ul class="featured-grid" :class="{ 'featured-grid--new': group.isNew }">
+        <li v-for="(project, i) in group.items" :key="project.name" v-reveal="i">
+          <article v-tilt="4" class="project project--featured glass-card glow-border lift" :class="{ 'project--new': project.isNew }">
             <div class="project__media">
               <img
                 :src="`/${project.img}-600.webp`"
@@ -26,15 +27,17 @@
                 width="600"
                 height="322"
                 :alt="`Screenshot of ${project.name}`"
-                fetchpriority="high"
+                :style="project.imgPos ? { objectPosition: project.imgPos } : null"
+                :fetchpriority="group.isNew ? 'high' : 'auto'"
                 decoding="async"
               />
               <span class="project__date">{{ project.date }}</span>
             </div>
             <div class="project__body">
               <div class="project__tags">
-                <span class="project__badge">Recent</span>
-                <span class="project__preai">Pre-AI build</span>
+                <span class="project__badge" :class="{ 'project__badge--new': project.isNew }">{{ project.isNew ? 'New' : 'Recent' }}</span>
+                <span v-if="project.aiBuilt" class="project__ai"><q-icon name="smart_toy" size="12px" aria-hidden="true" />Built with AI</span>
+                <span v-else class="project__preai">Pre-AI build</span>
               </div>
               <h3 class="project__name">
                 <a :href="project.link" target="_blank" rel="noopener" class="project__link">
@@ -47,6 +50,7 @@
           </article>
         </li>
       </ul>
+      </template>
 
       <div class="section-head">
         <h2 v-reveal class="heading-sweep">More projects</h2>
@@ -69,7 +73,8 @@
               <span class="project__date">{{ project.date }}</span>
             </div>
             <div class="project__body">
-              <span class="project__preai">Pre-AI build</span>
+              <span v-if="project.aiBuilt" class="project__ai"><q-icon name="smart_toy" size="12px" aria-hidden="true" />Built with AI</span>
+              <span v-else class="project__preai">Pre-AI build</span>
               <h3 class="project__name">
                 <a :href="project.link" target="_blank" rel="noopener" class="project__link">
                   {{ project.name }}<span class="visually-hidden"> (opens in a new tab)</span>
@@ -109,9 +114,12 @@ export default defineComponent({
   name: 'Projects',
   components: { PageHero },
   setup () {
-    const featured = projects.filter(p => p.featured)
-    const rest = projects.filter(p => !p.featured)
-    return { featured, rest, github }
+    const featuredGroups = [
+      { title: 'New', isNew: true, items: projects.filter(p => p.isNew) },
+      { title: 'Featured', isNew: false, items: projects.filter(p => p.featured && !p.isNew) }
+    ].filter(g => g.items.length)
+    const rest = projects.filter(p => !p.featured && !p.isNew)
+    return { featuredGroups, rest, github }
   }
 })
 </script>
@@ -295,6 +303,30 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   text-transform: uppercase;
   color: var(--chip-grey);
   border: 1px solid currentColor;
+}
+.project__ai {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--q-secondary);
+  border: 1px solid currentColor;
+}
+.project__badge--new {
+  background: linear-gradient(90deg, var(--q-accent), var(--q-warning));
+}
+// New projects: a soft animated halo so they stand out from the rest
+.project--new {
+  box-shadow: 0 0 0 2px rgba(34, 133, 246, 0.55), 0 18px 48px -18px rgba(34, 133, 246, 0.65);
+}
+.featured-grid--new {
+  margin-bottom: 8px;
 }
 .pre-ai-note {
   display: inline-flex;
