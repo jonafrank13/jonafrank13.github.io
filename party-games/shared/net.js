@@ -22,10 +22,10 @@ const ICE = override ? [] : [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun
 
 // ---- The room code gives both the meeting place and the key for the hello ----
 
-async function roomFrom(code) {
+async function roomFrom(game, code) {
   const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
   const bits = new Uint8Array(await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('housie-room-v1'), iterations: 200000 }, base, 384));
+    { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(`${game}-room-v1`), iterations: 200000 }, base, 384));
   const key = await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']);
   const id = Array.from(bits.slice(32), (b) => b.toString(16).padStart(2, '0')).join('');
   return {
@@ -87,7 +87,7 @@ class Relay {
 class MqttRelay extends Relay {
   every = 25000;
 
-  topic(who) { return `housie-v1/${this.room}/${who}`; }
+  topic(who) { return `partygames-v1/${this.room}/${who}`; }
 
   dial() {
     const ws = new WebSocket(this.url, 'mqtt');
@@ -144,7 +144,7 @@ const str = (s) => { const b = enc.encode(s); return [b.length >> 8, b.length & 
 class PeerRelay extends Relay {
   every = 5000;
 
-  name(who) { return `housie-${this.room}-${who}`; }
+  name(who) { return `partygames-${this.room}-${who}`; }
 
   dial() {
     this.token ||= randomId();
@@ -196,7 +196,8 @@ const MAX_MESSAGE = 4000; // players only send short messages
 
 export class HostLink {
   // on: { message(conn, msg), closed(conn), relays(up, total) }
-  constructor(code, on) {
+  constructor(game, code, on) {
+    this.game = game;
     this.on = on;
     this.conns = new Set();
     this.answers = new Map();
@@ -207,9 +208,9 @@ export class HostLink {
   }
 
   async begin(code) {
-    this.room = await roomFrom(code);
+    this.room = await roomFrom(this.game, code);
     if (this.ended) return;
-    const report = () => this.on.relays(this.relays.filter((r) => r.up).length, this.relays.length);
+    const report = () => !this.ended && this.on.relays(this.relays.filter((r) => r.up).length, this.relays.length);
     this.relays = openRelays(this.room.id, 'host', (t, relay) => this.hello(t, relay), report);
     this.sweep = setInterval(() => {
       for (const c of this.conns) if (Date.now() - c.heard > 16000) this.lose(c);
@@ -285,7 +286,8 @@ export class HostLink {
 
 export class PlayerLink {
   // on: { open(), message(msg), lost(), failed(reason) }; reason is 'offline', 'nohost' or 'blocked'
-  constructor(code, on) {
+  constructor(game, code, on) {
+    this.game = game;
     this.on = on;
     this.begin(code);
   }
@@ -293,7 +295,7 @@ export class PlayerLink {
   async begin(code) {
     const cid = randomId();
     const pc = new RTCPeerConnection({ iceServers: ICE });
-    const conn = new Conn(pc, pc.createDataChannel('housie'));
+    const conn = new Conn(pc, pc.createDataChannel('game'));
     this.conn = conn;
     let answered = false;
     let everUp = false;
@@ -327,7 +329,7 @@ export class PlayerLink {
     };
 
     try {
-      const room = await roomFrom(code);
+      const room = await roomFrom(this.game, code);
       if (this.done) return;
       relays = openRelays(room.id, cid, async (text) => {
         let m;

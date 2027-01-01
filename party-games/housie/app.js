@@ -1,7 +1,8 @@
-import { Game, HOST, MAX_PLAYERS, CODE_LENGTH, cleanCode, completes } from './game.js';
-import { HostLink, PlayerLink, randomId, useWifiAddress } from './net.js';
+import { Game, HOST, MAX_PLAYERS, completes } from './game.js';
+import { CODE_LENGTH, cleanCode } from '../shared/util.js';
+import { HostLink, PlayerLink, randomId, useWifiAddress } from '../shared/net.js';
 import { CALLS } from './calls.js';
-import qrcode from './vendor/qrcode.mjs';
+import qrcode from '../shared/vendor/qrcode.mjs';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -210,7 +211,8 @@ function host(saved) {
   let drawn = '';
   let relays = { up: 0, total: 4 };
   let wifi = false;
-  let since = Date.now();
+  let stopped = false;
+  const since = Date.now();
   history.replaceState(null, '', `${location.pathname}${location.search}#host`);
   document.title = `Housie ${game.code}`;
   for (const p of Object.values(game.players)) p.online = false;
@@ -219,7 +221,7 @@ function host(saved) {
   const save = () => store.set('host', { at: Date.now(), game, playing, hostName });
   const seatHost = () => { if (playing) { game.join(HOST, hostName); hostName = game.players[HOST].name; } else game.remove(HOST); };
 
-  const link = new HostLink(game.code, {
+  const link = new HostLink('housie', game.code, {
     relays(up, total) { relays = { up, total }; draw(); },
     closed(conn) {
       if (!conn.pid) return;
@@ -374,6 +376,7 @@ function host(saved) {
   }
 
   function draw() {
+    if (stopped) return;
     const part = `${game.phase}-${game.round}`;
     if (drawn !== part) {
       drawn = part;
@@ -474,6 +477,7 @@ function host(saved) {
       }
     },
     stop() {
+      stopped = true;
       clearTimeout(timer); clearTimeout(pending); clearInterval(look);
       removeEventListener('beforeunload', warnLeaving);
       app.onchange = null;
@@ -519,7 +523,7 @@ function play(code, me) {
   function connect() {
     clearTimeout(retry);
     link?.stop?.();
-    link = new PlayerLink(code, {
+    link = new PlayerLink('housie', code, {
       open() { link.send({ t: 'hello', pid: me.id, name: me.name }); },
       message,
       lost() { lostAt.time = Date.now(); again(); },

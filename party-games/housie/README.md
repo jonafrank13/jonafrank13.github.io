@@ -25,10 +25,10 @@ If a player can't connect:
 | File | What it does |
 | --- | --- |
 | `game.js` | Tickets, prizes, claims and rounds |
-| `net.js` | Relays and direct connections |
+| `../shared/net.js` | Relays and direct connections |
 | `app.js` | Screens for the host and players |
 | `calls.js` | What the caller says for each number |
-| `vendor/qrcode.mjs` | QR codes, by Kazuhiko Arase (MIT) |
+| `../shared/vendor/qrcode.mjs` | QR codes, by Kazuhiko Arase (MIT) |
 | `../fonts/` | Modak and Mukta, by Ek Type (SIL Open Font License) |
 
 Plain HTML, CSS and JavaScript with no build step.
