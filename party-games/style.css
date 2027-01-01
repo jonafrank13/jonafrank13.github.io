@@ -1,0 +1,50 @@
+@font-face { font-family: Modak; src: url(fonts/modak-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Mukta; font-weight: 400; src: url(fonts/mukta-latin-400-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Mukta; font-weight: 600; src: url(fonts/mukta-latin-600-normal.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Mukta; font-weight: 800; src: url(fonts/mukta-latin-800-normal.woff2) format('woff2'); font-display: swap; }
+
+/* A haldi yellow wall with paper bunting. Each game brings its own colours. */
+:root { --wall: #f5b82e; --ink: #272c69; --kumkum: #c4183c; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; background: var(--wall); color: var(--ink); font: 400 1.125rem/1.45 Mukta, system-ui, sans-serif; }
+
+.bunting {
+  height: 84px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='84'%3E%3Cpath d='M8 10h64L40 74z' fill='%23c4183c'/%3E%3Cpath d='M88 18h64l-32 64z' fill='%23272c69'/%3E%3Cpath d='M168 18h64l-32 64z' fill='%23f9bcd0'/%3E%3Cpath d='M248 10h64l-32 64z' fill='%23187a5b'/%3E%3Cpath d='M0 6Q160 30 320 6' fill='none' stroke='%23272c69' stroke-width='3'/%3E%3C/svg%3E") 50% 0 repeat-x;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+header { padding: 16px 0 28px; }
+h1 { font: 400 clamp(4.2rem, 15vw, 9rem)/.8 Modak, Mukta, sans-serif; }
+header p { font-size: 1.25rem; margin-top: 18px; max-width: 36ch; text-wrap: balance; }
+
+.games { list-style: none; padding: 0; display: grid; gap: 24px; }
+.game { display: grid; color: inherit; text-decoration: none; border-radius: 20px; overflow: hidden; }
+.game:focus-visible { outline: 4px solid var(--kumkum); outline-offset: 4px; }
+.about { display: grid; gap: 8px; align-content: center; justify-items: start; padding: 24px; }
+.about strong { font: 400 3.4rem/.9 Modak, Mukta, sans-serif; }
+.about > span { max-width: 44ch; }
+.facts { font-weight: 600; }
+.go { margin-top: 10px; padding: 12px 22px; border-radius: 10px; font-weight: 800; font-size: 1.2rem; }
+.game:active .go { transform: translateY(2px); }
+
+.housie { background: #272c69; color: #f3f4ff; }
+.housie strong, .housie .facts { color: var(--wall); }
+.housie .go { background: var(--wall); color: #1c2050; }
+.housie .art { position: relative; display: grid; place-items: center; padding: 34px 20px 26px; min-height: 230px; }
+.ticket { width: min(100%, 440px); rotate: -4deg; display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; padding: 2px; background: #272c69; border: 10px solid #f9bcd0; }
+.ticket > * { aspect-ratio: 1 / 1.15; display: grid; place-items: center; background: #fcdde7; color: #272c69; font: 800 clamp(1rem, 4.4vw, 1.5rem)/1 Mukta, sans-serif; }
+.ticket > i { background: #f9bcd0; }
+.ticket > .on { color: #fff; background: radial-gradient(circle, var(--kumkum) 58%, #fcdde7 60%); background-size: 100% 88%; background-position: center; background-repeat: no-repeat; background-color: #fcdde7; }
+.coin {
+  position: absolute; right: 5%; bottom: 14px; width: 6rem; height: 6rem; border-radius: 50%; display: grid; place-items: center; rotate: 9deg;
+  font: 800 3.1rem/1 Mukta, sans-serif; color: #1c2050;
+  background: radial-gradient(circle, transparent 62%, #b97b3b 62.5% 64.5%, transparent 65%), repeating-radial-gradient(ellipse 160% 60% at 20% -30%, #e2ac68 0 7px, #dba25b 8px 12px);
+  box-shadow: 0 6px 0 #8f5a24, 0 12px 14px #0c0f3399;
+}
+@media (min-width: 800px) {
+  .housie { grid-template-columns: 1.1fr 1fr; }
+  .housie .art { padding: 56px 28px 56px 44px; }
+  .about { padding: 36px 40px 36px 20px; }
+  .about strong { font-size: 4.6rem; }
+}

@@ -165,6 +165,7 @@ function home(message) {
       ${fresh ? `<button class="btn main" data-act="reopen">Reopen your game ${esc(saved.game.code)}</button>` : ''}
       <button class="btn" data-act="host">Host a new game</button>
       <p class="soft">A laptop is best for hosting a big group.</p>
+      <a class="up" href="../">All party games</a>
     </div>
   </div>`;
   if (message) toast(message, true);

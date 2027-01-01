@@ -1,6 +1,6 @@
 # Housie
 
-**Play it:** https://jonafrank13.github.io/housie/
+**Play it:** https://jonafrank13.github.io/party-games/housie/
 
 Housie (tambola) for a room full of people. One person hosts and calls the numbers. Up to 100 others play on their own phones, on the same wifi. There is no game server and no account.
 
@@ -29,6 +29,6 @@ If a player can't connect:
 | `app.js` | Screens for the host and players |
 | `calls.js` | What the caller says for each number |
 | `vendor/qrcode.mjs` | QR codes, by Kazuhiko Arase (MIT) |
-| `fonts/` | Modak and Mukta, by Ek Type (SIL Open Font License) |
+| `../fonts/` | Modak and Mukta, by Ek Type (SIL Open Font License) |
 
 Plain HTML, CSS and JavaScript with no build step.
