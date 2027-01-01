@@ -18,63 +18,26 @@ header { padding: 16px 0 28px; }
 h1 { font: 400 clamp(4.2rem, 15vw, 9rem)/.8 Modak, Mukta, sans-serif; }
 header p { font-size: 1.25rem; margin-top: 18px; max-width: 36ch; text-wrap: balance; }
 
-.games { list-style: none; padding: 0; display: grid; gap: 24px; }
-.games li, .game { min-width: 0; height: 100%; }
-.game { display: grid; color: inherit; text-decoration: none; border-radius: 20px; overflow: hidden; }
+.games { list-style: none; padding: 0; display: grid; gap: 20px; }
+.games li { min-width: 0; }
+.game { height: 100%; display: grid; grid-template-columns: 1fr 118px; gap: 16px; align-items: center; padding: 20px 18px; color: var(--tile-text); background: var(--tile); text-decoration: none; border-radius: 20px; }
 .game:focus-visible { outline: 4px solid var(--kumkum); outline-offset: 4px; }
-.about { display: grid; gap: 8px; align-content: center; justify-items: start; padding: 24px; }
-.about strong { font: 400 3.4rem/.9 Modak, Mukta, sans-serif; }
-.about > span { max-width: 44ch; }
+.about { display: grid; gap: 8px; justify-items: start; min-width: 0; line-height: 1.35; }
+.about strong { font: 400 2.3rem/.9 Modak, Mukta, sans-serif; }
 .facts { font-weight: 600; }
-.go { margin-top: 10px; padding: 12px 22px; border-radius: 10px; font-weight: 800; font-size: 1.2rem; }
+.go { margin-top: 6px; padding: 10px 24px; border-radius: 10px; font-weight: 800; font-size: 1.15rem; background: var(--go); color: var(--go-text); }
 .game:active .go { transform: translateY(2px); }
+.game img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; border: 5px solid #14163a; border-radius: 17px; background: #14163a; box-shadow: 0 8px 18px #0003; }
 
-.housie { background: #272c69; color: #f3f4ff; }
-.housie strong, .housie .facts { color: var(--wall); }
-.housie .go { background: var(--wall); color: #1c2050; }
-.housie .art { position: relative; display: grid; place-items: center; padding: 34px 20px 26px; min-height: 230px; }
-.ticket { width: min(100%, 440px); rotate: -4deg; display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; padding: 2px; background: #272c69; border: 10px solid #f9bcd0; }
-.ticket > * { aspect-ratio: 1 / 1.15; display: grid; place-items: center; background: #fcdde7; color: #272c69; font: 800 clamp(1rem, 4.4vw, 1.5rem)/1 Mukta, sans-serif; }
-.ticket > i { background: #f9bcd0; }
-.ticket > .on { color: #fff; background: radial-gradient(circle, var(--kumkum) 58%, #fcdde7 60%); background-size: 100% 88%; background-position: center; background-repeat: no-repeat; background-color: #fcdde7; }
-.coin {
-  position: absolute; right: 5%; bottom: 14px; width: 6rem; height: 6rem; border-radius: 50%; display: grid; place-items: center; rotate: 9deg;
-  font: 800 3.1rem/1 Mukta, sans-serif; color: #1c2050;
-  background: radial-gradient(circle, transparent 62%, #b97b3b 62.5% 64.5%, transparent 65%), repeating-radial-gradient(ellipse 160% 60% at 20% -30%, #e2ac68 0 7px, #dba25b 8px 12px);
-  box-shadow: 0 6px 0 #8f5a24, 0 12px 14px #0c0f3399;
-}
+/* The same colours each game uses inside. */
+.housie { --tile: #272c69; --tile-text: #f3f4ff; --go: #f5b82e; --go-text: #1c2050; }
+.quiz { --tile: #0f5a47; --tile-text: #f2fff9; --go: #f5b82e; --go-text: #0a3429; }
+.draw { --tile: #ffd9c2; --tile-text: #272c69; --go: #272c69; --go-text: #fff; }
+.codeword { --tile: #a6e0c3; --tile-text: #143b2b; --go: #c4183c; --go-text: #fff; }
+.whispers { --tile: #5b2a86; --tile-text: #fbf4ff; --go: #f5b82e; --go-text: #2e0f4a; }
+.odd { --tile: #8e1436; --tile-text: #fff3f6; --go: #f5b82e; --go-text: #4d071b; }
+.likely { --tile: #f9bcd0; --tile-text: #272c69; --go: #272c69; --go-text: #fff; }
+.charades { --tile: #a9d5f2; --tile-text: #272c69; --go: #c4183c; --go-text: #fff; }
 
-.quiz { background: #0f5a47; color: #f2fff9; }
-.odd { background: #8e1436; color: #fff3f6; }
-.likely { background: #f9bcd0; }
-.charades { background: #a9d5f2; }
-.quiz .go, .odd .go { background: var(--wall); color: #2b1a00; }
-.likely .go { background: var(--ink); color: #fff; }
-.charades .go { background: var(--kumkum); color: #fff; }
-.game:not(.housie) { grid-template-rows: 190px 1fr; }
-.game:not(.housie) .about { padding-top: 8px; align-content: start; }
-.game:not(.housie) .art { display: grid; place-items: center; padding: 24px; }
-.art b { font-weight: 800; color: var(--ink); }
-.abcd { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100%, 290px); }
-.abcd b { background: #f9bcd0; border-radius: 10px; padding: 8px 16px; font: 400 2rem/1.2 Modak, Mukta, sans-serif; }
-.abcd b:nth-child(2) { background: #f6e07a; }
-.abcd b:nth-child(4) { background: #ffc79a; }
-.abcd .yes { background: #fff; }
-.abcd .yes::after { content: ' ✓'; font: 800 1.8rem/1 Mukta, sans-serif; color: #0f5a47; }
-.cards { display: flex; }
-.cards b { background: #f9bcd0; width: 104px; height: 128px; display: grid; place-items: center; font-size: 1.35rem; border-radius: 8px; rotate: -7deg; }
-.cards b:nth-child(2) { background: var(--wall); rotate: 2deg; translate: 0 -12px; z-index: 1; margin: 0 -10px; }
-.cards b:nth-child(3) { rotate: 8deg; }
-.votes { display: grid; gap: 8px; width: min(100%, 320px); }
-.votes b { background: #f6e07a; padding: 8px 14px; border-radius: 8px; white-space: nowrap; }
-.clap { display: grid; width: 210px; }
-.clap i { height: 24px; rotate: -9deg; transform-origin: 0 100%; border-radius: 4px; background: repeating-linear-gradient(115deg, var(--kumkum) 0 22px, #fff 22px 44px); }
-.clap b { background: var(--ink); color: #fff; border-radius: 4px; padding: 26px 0; text-align: center; font-size: 1.9rem; line-height: 1; }
-@media (min-width: 800px) {
-  .games { grid-template-columns: 1fr 1fr; }
-  .games li:first-child { grid-column: 1 / -1; }
-  .housie { grid-template-columns: 1.1fr 1fr; }
-  .housie .art { padding: 56px 28px 56px 44px; }
-  .housie .about { padding: 36px 40px 36px 20px; }
-  .housie strong { font-size: 4.6rem; }
-}
+@media (min-width: 560px) { .game { grid-template-columns: 1fr 180px; gap: 24px; padding: 28px; } .about strong { font-size: 3.1rem; } .game img { border-width: 6px; border-radius: 22px; } }
+@media (min-width: 860px) { .games { grid-template-columns: 1fr 1fr; } }

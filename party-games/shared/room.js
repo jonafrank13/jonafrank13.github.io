@@ -13,7 +13,15 @@
 //   due(state, room)              the time in state.until has come
 //   join(state, pid, room)        optional: someone arrived after the start
 //   view(state, pid, room)        plain data for one player. pid is null for a host who only shows the screen
-//   html(view, isHost)            draws that data. Buttons carry data-go and data-v
+//   html(view, isHost)            draws that data. Buttons carry data-go and data-v, and a
+//                                 <form data-send="go"> sends what was typed
+// Games with a drawing pad can also have:
+//   mount(stage, view, api)       after each draw, to bring pads to life. api is { send(go, v), live(data) }
+//   value(button, stage)          the value a button sends, when it isn't in data-v
+//   timeUp(stage, api)            the clock reached zero on this device
+//   live(state, pid, data, room)  host side: a small, frequent change. Returns what the others should get, or null
+//   full(state)                   everything live so far, for someone who has just arrived
+//   onLive(stage, data)           show a change that came from live() or full()
 
 import { HostLink, PlayerLink, randomId, useWifiAddress } from './net.js';
 import { CODE_LENGTH, cleanCode, newCode } from './util.js';
@@ -44,6 +52,32 @@ export function runGame(def) {
     const el = $(id);
     if (el && el.shown !== html) { el.innerHTML = html; el.shown = html; }
   }
+  // Update the page in place. Anything marked data-keep looks after its own insides,
+  // and a changed data-key swaps the whole piece for a new one.
+  function patch(a, b) {
+    const want = [...b.childNodes];
+    want.forEach((y, i) => {
+      const x = a.childNodes[i];
+      if (!x) { a.append(y); return; }
+      if (x.nodeName !== y.nodeName || x.dataset?.key !== y.dataset?.key) { x.replaceWith(y); return; }
+      if (x.nodeType !== 1) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; return; }
+      for (const { name } of [...x.attributes]) if (!y.hasAttribute(name) && !(name === 'open' && x.nodeName === 'DETAILS')) x.removeAttribute(name);
+      for (const { name, value } of [...y.attributes]) if (x.getAttribute(name) !== value) x.setAttribute(name, value);
+      if (!('keep' in x.dataset)) patch(x, y);
+    });
+    while (a.childNodes.length > want.length) a.lastChild.remove();
+  }
+  function stage(view, isHost, api) {
+    const el = $('stage');
+    const html = def.html(view, isHost);
+    if (el.shown !== html) {
+      const t = document.createElement('template');
+      t.innerHTML = html;
+      patch(el, t.content);
+      el.shown = html;
+    }
+    def.mount?.(el, view, api);
+  }
   function toast(text, bad) {
     for (const old of [...$('toast').children]) if (old.textContent === text) old.remove();
     const el = document.createElement('div');
@@ -67,8 +101,13 @@ export function runGame(def) {
   }
 
   // The clock counts down on each device from the time left when the host sent it.
-  const clock = { end: 0, total: 1 };
-  function setClock(left, total) { clock.end = left ? Date.now() + left : 0; clock.total = total || 1; tick(); }
+  const clock = { end: 0, total: 1, rang: false };
+  function setClock(left, total) {
+    clock.end = left ? Date.now() + left : 0;
+    clock.rang = false;
+    clock.total = total || 1;
+    tick();
+  }
   function tick() {
     const el = $('clock');
     if (!el) return;
@@ -77,6 +116,7 @@ export function runGame(def) {
     el.firstChild.style.transform = `scaleX(${Math.min(1, left / clock.total)})`;
     el.lastChild.textContent = Math.ceil(left / 1000);
     el.classList.toggle('low', left < 5500);
+    if (clock.end && !left && !clock.rang) { clock.rang = true; if (def.timeUp && $('stage')) def.timeUp($('stage'), screen.api); }
   }
   setInterval(tick, 200);
   const clockHTML = '<div class="clock" id="clock" role="timer" hidden><i></i><b></b></div>';
@@ -105,6 +145,7 @@ export function runGame(def) {
         <button class="btn" data-act="host">Host a new game</button>
         <a href="../">All party games</a>
       </div>
+      <figure class="peek"><picture><source srcset="preview.png" media="(prefers-reduced-motion: reduce)"><img src="preview.gif" width="300" height="600" alt="A player’s phone during a game of ${def.title}"></picture><figcaption>What players see</figcaption></figure>
     </div>`;
     $('join').onsubmit = (e) => {
       e.preventDefault();
@@ -213,13 +254,23 @@ export function runGame(def) {
     }
     function act(pid, msg) {
       if (g.phase !== 'play') return;
-      const before = stage();
+      const before = moment();
       def.act(g.state, pid, msg, room);
-      const moved = stage() !== before;
+      const moved = moment() !== before;
       changed(moved);
       if (!moved && pid !== HOST) for (const c of link.conns) if (c.pid === pid) c.send(packet(pid));
     }
-    const stage = () => `${g.state.step}-${g.state.at}`;
+    const moment = () => `${g.state.step}-${g.state.at}-${g.state.page ?? ''}`;
+    // Live changes skip the usual round of updates, so drawing stays smooth.
+    function live(pid, data) {
+      if (g.phase !== 'play' || !def.live) return;
+      const out = def.live(g.state, pid, data, room);
+      if (!out) return;
+      for (const c of link.conns) if (c.pid && c.pid !== pid) c.send({ t: 'live', d: out });
+      if (pid !== HOST) def.onLive($('stage'), out);
+    }
+    const full = () => (g.phase === 'play' && def.full?.(g.state)) || null;
+    const api = { send: (go, v) => act(HOST, { go, v: String(v ?? '') }), live: (data) => live(HOST, data) };
 
     const link = new HostLink(def.id, g.code, {
       relays(up) { relaysUp = up; draw(); },
@@ -238,9 +289,12 @@ export function runGame(def) {
           if (!seat(msg.pid, msg.name)) { conn.send({ t: 'full' }); setTimeout(() => link.lose(conn), 1000); return; }
           conn.pid = msg.pid;
           conn.send(packet(conn.pid));
+          if (full()) conn.send({ t: 'live', d: full() });
           changed();
         } else if (conn.pid && msg.t === 'act') {
           act(conn.pid, { go: String(msg.go), v: String(msg.v ?? '') });
+        } else if (conn.pid && msg.t === 'live') {
+          live(conn.pid, msg.d);
         } else if (conn.pid && msg.t === 'leave') {
           if (g.phase === 'lobby') delete g.players[conn.pid]; else Object.assign(g.players[conn.pid], { online: false, back: 0 });
           conn.pid = null;
@@ -310,7 +364,7 @@ export function runGame(def) {
       } else {
         const msg = packet(g.playing ? HOST : null);
         fill('warn', offline ? '<p class="notice">New players can’t join right now, because this device can’t reach the internet. The game carries on.</p>' : '');
-        fill('stage', def.html(msg.view, true));
+        stage(msg.view, true, api);
         setClock(msg.left, msg.total);
       }
     }
@@ -331,8 +385,9 @@ export function runGame(def) {
     const look = setInterval(draw, 5000);
 
     screen = {
+      api,
       async act(name, el) {
-        if (name === 'go') act(HOST, { go: el.dataset.go, v: el.dataset.v ?? '' });
+        if (name === 'go') api.send(el.dataset.go, el.dataset.v ?? def.value?.(el, $('stage')));
         if (name === 'start' || (name === 'again' && g.phase === 'play')) {
           if (room.pids.length < def.min) { g.phase = 'lobby'; toast(`${def.title} needs at least ${def.min} players.`, true); changed(true); return; }
           for (const pid of Object.keys(g.players)) if (!g.players[pid].online) delete g.players[pid];
@@ -383,6 +438,7 @@ export function runGame(def) {
     arm();
     save();
     draw();
+    if (full()) def.onLive($('stage'), full());
     stayAwake();
   }
 
@@ -438,6 +494,8 @@ export function runGame(def) {
         draw();
         setClock(msg.left, msg.total);
         if (fresh) scrollTo(0, 0);
+      } else if (msg.t === 'live') {
+        if (now?.phase === 'play' && $('stage')) def.onLive?.($('stage'), msg.d);
       } else if (msg.t === 'bye') stopFor('The host ended the game', 'Thanks for playing.', 'Look again');
       else if (msg.t === 'removed') stopFor('The host removed you from this game', 'Ask them if that was a mistake.', 'Join again');
       else if (msg.t === 'full') stopFor('This game is full', `${def.title} takes up to ${def.max} players.`);
@@ -456,14 +514,16 @@ export function runGame(def) {
       }
       fill('warn', away ? '<p class="notice">Connection lost. Getting you back in…</p>' : '');
       if (now.phase === 'lobby') fill('lobby', `<h1>You’re in, ${esc(now.name)}</h1><p>${now.count > 1 ? `${plural(now.count, 'player')} so far. ` : ''}The game begins when the host starts it.</p>`);
-      else fill('stage', def.html(now.view, false));
+      else stage(now.view, false, api);
     }
+    const api = {
+      send: (go, v) => { if (away) toast('Wait until you’re connected again.', true); else link.send({ t: 'act', go, v: String(v ?? '') }); },
+      live: (d) => link.send({ t: 'live', d }),
+    };
     screen = {
+      api,
       act(name, el) {
-        if (name === 'go') {
-          if (away) return toast('Wait until you’re connected again.', true);
-          link.send({ t: 'act', go: el.dataset.go, v: el.dataset.v });
-        }
+        if (name === 'go') api.send(el.dataset.go, el.dataset.v ?? def.value?.(el, $('stage')));
         if (name === 'retry') { over = false; now = null; tries = 0; session.set(code); draw(); connect(); }
         if (name === 'leave') {
           if (now?.phase === 'play' && !over && !confirmTwice('leave', 'Press again to leave. You can come back with the same code.')) return;
@@ -492,6 +552,14 @@ export function runGame(def) {
     const el = e.target.closest('[data-act], [data-go]');
     if (el && !el.disabled) screen?.act(el.dataset.act || 'go', el);
   });
+  app.addEventListener('submit', (e) => {
+    const go = e.target.dataset.send;
+    if (!go) return;
+    e.preventDefault();
+    const box = e.target.querySelector('input, textarea');
+    if (box.value.trim()) screen?.api?.send(go, box.value.trim());
+    if ('clear' in e.target.dataset) box.value = '';
+  });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) screen?.awake?.(); });
   addEventListener('hashchange', () => {
     if (location.hash !== '#host' && cleanCode(location.hash.slice(1)).length === CODE_LENGTH) home();
@@ -508,6 +576,19 @@ export function runGame(def) {
 }
 
 // ---- Small pieces games share ----
+
+// Compare typed answers without minding capitals, spaces, accents or a final s.
+export const plain = (s) => String(s).normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '').replace(/(?<=..)s$/, '');
+// One letter wrong, missing or extra.
+export function almost(a, b) {
+  const [x, y] = [plain(a), plain(b)];
+  if (x === y || Math.min(x.length, y.length) < 4 || Math.abs(x.length - y.length) > 1) return false;
+  let i = 0;
+  while (x[i] === y[i]) i++;
+  let j = 0;
+  while (j < Math.min(x.length, y.length) - i && x.at(-1 - j) === y.at(-1 - j)) j++;
+  return Math.max(x.length, y.length) - i - j <= 1;
+}
 
 // Take a few unused items from a list, and start over once all have been seen.
 export function fresh(memory, key, list, count, id = (x) => x) {

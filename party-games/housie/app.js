@@ -168,6 +168,7 @@ function home(message) {
       <p class="soft">A laptop is best for hosting a big group.</p>
       <a class="up" href="../">All party games</a>
     </div>
+    <figure class="peek"><picture><source srcset="preview.png" media="(prefers-reduced-motion: reduce)"><img src="preview.gif" width="300" height="600" alt="A player’s phone during a game of housie"></picture><figcaption>What players see</figcaption></figure>
   </div>`;
   if (message) toast(message, true);
   $('join').onsubmit = (e) => {

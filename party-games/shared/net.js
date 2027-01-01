@@ -192,7 +192,7 @@ class Conn {
   close() { this.pc.close(); }
 }
 
-const MAX_MESSAGE = 4000; // players only send short messages
+const MAX_MESSAGE = 40000; // a full drawing is the largest thing a player sends
 
 export class HostLink {
   // on: { message(conn, msg), closed(conn), relays(up, total) }

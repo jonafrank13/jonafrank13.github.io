@@ -96,7 +96,7 @@ export const odd = {
     if (v.step === 'end') return `<h1>${v.table.filter((r) => r.place === 1).map((r) => esc(r.name)).join(' and ')} came out on top</h1>${table(v.table)}${endButtons(isHost)}`;
     const round = `<p>Round ${v.n} of ${v.of}</p>`;
     const card = !v.playing ? '<p class="notice">This device has no word this round.</p>'
-      : `<details class="secret"><summary><span class="shut">Tap to see your word</span><span class="seen">Tap to hide it</span></summary><div>${v.word ? `<small>Your word</small><strong>${esc(v.word)}</strong>` : '<strong>You’re the odd one</strong><small>You have no word. Listen and bluff.</small>'}</div></details>`;
+      : `<details class="secret" data-key="round${v.n}"><summary><span class="shut">Tap to see your word</span><span class="seen">Tap to hide it</span></summary><div>${v.word ? `<small>Your word</small><strong>${esc(v.word)}</strong>` : '<strong>You’re the odd one</strong><small>You have no word. Listen and bluff.</small>'}</div></details>`;
     if (v.step === 'talk') {
       return `${round}${card}<h2>Take turns in this order</h2><p>Say one thing about your word. Don’t say the word itself.</p>
         <ol class="order">${v.names.map((n, i) => `<li class="${i === v.me ? 'you' : ''}">${esc(n)}</li>`).join('')}</ol>
