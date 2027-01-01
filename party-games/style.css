@@ -41,3 +41,7 @@ header p { font-size: 1.25rem; margin-top: 18px; max-width: 36ch; text-wrap: bal
 
 @media (min-width: 560px) { .game { grid-template-columns: 1fr 180px; gap: 24px; padding: 28px; } .about strong { font-size: 3.1rem; } .game img { border-width: 6px; border-radius: 22px; } }
 @media (min-width: 860px) { .games { grid-template-columns: 1fr 1fr; } }
+
+footer { text-align: center; padding: 0 16px max(20px, env(safe-area-inset-bottom)); }
+footer a { color: inherit; font-weight: 600; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+footer a:focus-visible { outline: 4px solid var(--kumkum); outline-offset: 2px; }

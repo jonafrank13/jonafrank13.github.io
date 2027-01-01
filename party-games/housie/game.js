@@ -230,7 +230,6 @@ export class Game {
       phase: this.phase,
       called: this.called,
       settings: this.settings,
-      count: this.list.filter((p) => p.online).length,
       prizes: this.prizes.filter((p) => p.on).map(({ id, name, worth, closed, winners }) => ({
         id, name, worth, closed, winners: winners.map((w) => ({ name: w.name, no: w.no })),
       })),

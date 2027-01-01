@@ -21,6 +21,7 @@ One browser hosts and the others connect straight to it. There is no game server
 - `shared/net.js`: connections between devices, used by every game
 - `shared/room.js` and `shared/room.css`: home screen, lobby, reconnecting, timer and styles for every game except housie, which has its own screens
 - `shared/draw.js`: the drawing pad
+- `shared/who.js`: the list of who has joined, shown to everyone
 - `shared/util.js`: random choices and game codes
 - `fonts/`: Modak and Mukta, by Ek Type (SIL Open Font License)
 

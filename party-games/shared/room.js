@@ -25,6 +25,7 @@
 
 import { HostLink, PlayerLink, randomId, useWifiAddress } from './net.js';
 import { CODE_LENGTH, cleanCode, newCode } from './util.js';
+import { whoCount, whoHTML, whoList } from './who.js';
 import qrcode from './vendor/qrcode.mjs';
 
 export const HOST = 'host';
@@ -228,16 +229,23 @@ export function runGame(def) {
     const seatHost = () => { if (g.playing) { seat(HOST, g.hostName); } else delete g.players[HOST]; };
 
     function packet(pid) {
-      const msg = { t: 'view', phase: g.phase, round: g.round, name: pid && g.names[pid], count: room.pids.length };
+      const msg = { t: 'view', phase: g.phase, round: g.round, name: pid && g.names[pid] };
       if (g.phase === 'play') {
         msg.view = def.view(g.state, pid, room);
         if (g.state.until) { msg.left = Math.max(1, g.state.until - Date.now()); msg.total = g.state.total; }
       }
       return msg;
     }
+    const who = () => whoList(Object.keys(g.players).map((pid) => ({ name: g.names[pid], host: pid === HOST, online: g.players[pid].online })));
+    let whoSent = '';
     function push() {
       clearTimeout(pending);
       pending = 0;
+      const list = who();
+      if (whoSent !== JSON.stringify(list)) {
+        whoSent = JSON.stringify(list);
+        for (const c of link.conns) if (c.pid) c.send({ t: 'who', list });
+      }
       for (const c of link.conns) if (c.pid) c.send(packet(c.pid));
     }
     // Many answers can arrive together, so others hear about them a few times a second.
@@ -288,6 +296,7 @@ export function runGame(def) {
           }
           if (!seat(msg.pid, msg.name)) { conn.send({ t: 'full' }); setTimeout(() => link.lose(conn), 1000); return; }
           conn.pid = msg.pid;
+          conn.send({ t: 'who', list: who() });
           conn.send(packet(conn.pid));
           if (full()) conn.send({ t: 'live', d: full() });
           changed();
@@ -339,7 +348,7 @@ export function runGame(def) {
     function peopleHTML() {
       const list = Object.keys(g.players).sort((a, b) => g.players[b].online - g.players[a].online);
       const others = list.filter((pid) => pid !== HOST && g.players[pid].online).length;
-      return `<h2>${others ? `${plural(others, 'player')} connected` : 'Nobody has joined yet'}</h2><ul class="names">${list.map((pid) => `<li class="${g.players[pid].online ? '' : 'off'}"><span>${esc(g.names[pid])}${pid === HOST ? ' (you)' : g.players[pid].online ? '' : ', away'}</span>${pid === HOST ? '' : `<button class="btn plain" data-act="remove" data-pid="${pid}" aria-label="Remove ${esc(g.names[pid])}">Remove</button>`}</li>`).join('')}</ul>`;
+      return `<h2>${others ? `${whoCount(who())} joined` : 'Nobody has joined yet'}</h2><ul class="names">${list.map((pid) => `<li class="${g.players[pid].online ? '' : 'off'}"><span>${esc(g.names[pid])}${pid === HOST ? ' (you)' : g.players[pid].online ? '' : ', away'}</span>${pid === HOST ? '' : `<button class="btn plain" data-act="remove" data-pid="${pid}" aria-label="Remove ${esc(g.names[pid])}">Remove</button>`}</li>`).join('')}</ul>`;
     }
 
     function draw() {
@@ -347,10 +356,11 @@ export function runGame(def) {
       const part = `${g.phase}-${g.round}`;
       if (drawn !== part) {
         drawn = part;
-        app.innerHTML = `<div class="host"><div class="bar"><span>Game <b class="code">${g.code}</b></span><span class="row">${g.phase === 'play' ? '<button class="btn plain" data-act="lobby">Back to lobby</button>' : ''}<button class="btn plain" data-act="end">End game</button></span></div><div id="warn"></div>${
+        app.innerHTML = `<div class="host"><div class="bar"><span><span class="word">Game </span><b class="code">${g.code}</b></span><span class="row"><button class="btn plain" data-act="who" id="count"></button>${g.phase === 'play' ? '<button class="btn plain" data-act="lobby">Lobby</button>' : ''}<button class="btn plain" data-act="end">End game</button></span></div><div id="warn"></div>${
           g.phase === 'lobby' ? lobbyHTML() : `${clockHTML}<div class="stage" id="stage"></div><details class="folk"><summary>Players</summary><div id="people"></div></details>`}</div>`;
       }
       fill('people', peopleHTML());
+      fill('count', whoCount(who()));
       const offline = !relaysUp && Date.now() - since > 9000;
       if (g.phase === 'lobby') {
         const ready = room.pids.length;
@@ -397,6 +407,11 @@ export function runGame(def) {
           changed(true);
           stayAwake();
           scrollTo(0, 0);
+        }
+        if (name === 'who') {
+          const box = $('people').closest('details');
+          if (box) box.open = true;
+          $('people').scrollIntoView({ block: 'start' });
         }
         if (name === 'lobby' && (g.state.step === 'end' || confirmTwice('lobby', 'Press again to stop this game and go back to the lobby.'))) {
           g.phase = 'lobby'; g.state = null;
@@ -447,6 +462,8 @@ export function runGame(def) {
   function play(code, me) {
     screen?.stop?.();
     let now = null;
+    let who = [];
+    let showWho = false;
     let link = null;
     let tries = 0;
     let retry = 0;
@@ -494,6 +511,9 @@ export function runGame(def) {
         draw();
         setClock(msg.left, msg.total);
         if (fresh) scrollTo(0, 0);
+      } else if (msg.t === 'who') {
+        who = msg.list;
+        draw();
       } else if (msg.t === 'live') {
         if (now?.phase === 'play' && $('stage')) def.onLive?.($('stage'), msg.d);
       } else if (msg.t === 'bye') stopFor('The host ended the game', 'Thanks for playing.', 'Look again');
@@ -502,6 +522,7 @@ export function runGame(def) {
       else if (msg.t === 'replaced') stopFor('You’re playing in another tab', 'This game opened somewhere else on this device.', 'Play here');
     }
     function draw() {
+      if (over) return;
       if (!now) {
         if (drawn !== 'wait') { drawn = 'wait'; app.innerHTML = `<div class="center"><h1>Finding game ${esc(code)}</h1><p>This can take a few seconds.</p><button class="btn plain" data-act="leave">Cancel</button></div>`; }
         return;
@@ -509,11 +530,14 @@ export function runGame(def) {
       const part = `${now.phase}-${now.round}`;
       if (drawn !== part) {
         drawn = part;
-        app.innerHTML = `<div class="player"><div class="bar"><span>${esc(now.name)}</span><button class="btn plain" data-act="leave">Leave</button></div><div id="warn"></div>${
-          now.phase === 'lobby' ? '<div class="center" id="lobby"></div>' : `${clockHTML}<div class="stage" id="stage"></div>`}</div>`;
+        app.innerHTML = `<div class="player"><div class="bar"><span>${esc(now.name)}</span><span class="row">${now.phase === 'play' ? '<button class="btn plain" data-act="who" id="count"></button>' : ''}<button class="btn plain" data-act="leave">Leave</button></span></div><div id="warn"></div>${now.phase === 'lobby' ? '<div class="center" id="lobby"></div>' : ''}<div id="who" ${now.phase === 'play' ? 'hidden' : ''}></div>${
+          now.phase === 'lobby' ? '' : `${clockHTML}<div class="stage" id="stage"></div>`}</div>`;
       }
       fill('warn', away ? '<p class="notice">Connection lost. Getting you back in…</p>' : '');
-      if (now.phase === 'lobby') fill('lobby', `<h1>You’re in, ${esc(now.name)}</h1><p>${now.count > 1 ? `${plural(now.count, 'player')} so far. ` : ''}The game begins when the host starts it.</p>`);
+      fill('count', whoCount(who));
+      fill('who', whoHTML(who, now.name));
+      if ($('count')) { $('who').hidden = !showWho; $('count').setAttribute('aria-expanded', showWho); }
+      if (now.phase === 'lobby') fill('lobby', `<h1>You’re in, ${esc(now.name)}</h1><p>The game begins when the host starts it.</p>`);
       else stage(now.view, false, api);
     }
     const api = {
@@ -524,6 +548,7 @@ export function runGame(def) {
       api,
       act(name, el) {
         if (name === 'go') api.send(el.dataset.go, el.dataset.v ?? def.value?.(el, $('stage')));
+        if (name === 'who') { showWho = !showWho; draw(); }
         if (name === 'retry') { over = false; now = null; tries = 0; session.set(code); draw(); connect(); }
         if (name === 'leave') {
           if (now?.phase === 'play' && !over && !confirmTwice('leave', 'Press again to leave. You can come back with the same code.')) return;

@@ -1,6 +1,7 @@
 import { Game, HOST, MAX_PLAYERS, completes } from './game.js';
 import { CODE_LENGTH, cleanCode } from '../shared/util.js';
 import { HostLink, PlayerLink, randomId, useWifiAddress } from '../shared/net.js';
+import { whoCount, whoHTML, whoList } from '../shared/who.js';
 import { CALLS } from './calls.js';
 import qrcode from '../shared/vendor/qrcode.mjs';
 
@@ -241,6 +242,7 @@ function host(saved) {
           return;
         }
         conn.pid = msg.pid;
+        conn.send({ t: 'who', list: who() });
         conn.send({ t: 'state', view: game.view(), seat: game.seat(conn.pid) });
         changed();
       } else if (!conn.pid) { /* must say hello first */
@@ -263,8 +265,17 @@ function host(saved) {
     draw();
     if (now) { clearTimeout(pending); pending = 0; push(); } else pending ||= setTimeout(() => { pending = 0; push(); }, 300);
   }
-  function push() { link.sendAll({ t: 'state', view: game.view() }); }
+  const who = () => whoList(game.list.map((p) => ({ ...p, host: p.pid === HOST })));
+  let whoSent = '';
+  function pushWho() {
+    const list = who();
+    if (whoSent === JSON.stringify(list)) return;
+    whoSent = JSON.stringify(list);
+    for (const c of link.conns) if (c.pid) c.send({ t: 'who', list });
+  }
+  function push() { pushWho(); link.sendAll({ t: 'state', view: game.view() }); }
   function pushSeats() {
+    pushWho();
     const view = game.view();
     for (const c of link.conns) if (c.pid) c.send({ t: 'state', view, seat: game.seat(c.pid) });
   }
@@ -373,7 +384,7 @@ function host(saved) {
       return `<li class="${p.online ? '' : 'off'}"><span>${esc(p.name)}${tag}${p.online ? '' : ', away'}</span>${button}</li>`;
     };
     const waiting = game.list.filter((p) => p.pid !== HOST && p.online).length;
-    return `<h2>${waiting ? plural(waiting, 'player') + ' connected' : 'Nobody has joined yet'}</h2><ul class="names">${list.map(li).join('')}</ul>`;
+    return `<h2>${waiting ? `${whoCount(who())} joined` : 'Nobody has joined yet'}</h2><ul class="names">${list.map(li).join('')}</ul>`;
   }
 
   function draw() {
@@ -381,11 +392,12 @@ function host(saved) {
     const part = `${game.phase}-${game.round}`;
     if (drawn !== part) {
       drawn = part;
-      app.innerHTML = `<div class="host"><div class="bar"><span>Game <span class="code">${game.code}</span>, round ${game.round}</span><button class="btn plain" data-act="end">End game</button></div><div id="warn"></div>${
+      app.innerHTML = `<div class="host"><div class="bar"><span><span class="word">Game </span><span class="code">${game.code}</span>, round ${game.round}</span><span class="row"><button class="btn plain" data-act="who" id="count"></button><button class="btn plain" data-act="end">End game</button></span></div><div id="warn"></div>${
         { lobby: lobbyHTML, play: playHTML, over: overHTML }[game.phase]()}</div>`;
     }
     const view = game.view();
     fill('people', peopleHTML());
+    fill('count', whoCount(who()));
     const offline = !relays.up && Date.now() - since > 9000;
     fill('warn', offline && game.phase !== 'lobby' ? '<p class="notice">New players can’t join right now, because this device can’t reach the internet. The game carries on.</p>' : '');
     fill('relays', relays.up ? '<p class="soft">Ready for players. Keep this page open during the game.</p>'
@@ -436,6 +448,7 @@ function host(saved) {
   screen = {
     async act(name, el) {
       if (name === 'start') { game.start(); save(); draw(); pushSeats(); stayAwake(); scrollTo(0, 0); }
+      if (name === 'who') $('people').scrollIntoView({ block: 'start' });
       if (name === 'next') next();
       if (name === 'auto') setAuto(!auto);
       if (name === 'mark') markCell(el, game.view());
@@ -500,6 +513,8 @@ function play(code, me) {
   screen?.stop?.();
   let view = null;
   let seat = null;
+  let who = [];
+  let showWho = false;
   let link = null;
   let tries = 0;
   let retry = 0;
@@ -556,6 +571,9 @@ function play(code, me) {
       tries = 0;
       if (was && was.phase !== view.phase) scrollTo(0, 0);
       draw();
+    } else if (msg.t === 'who') {
+      who = msg.list;
+      draw();
     } else if (msg.t === 'call' && view) {
       if (msg.count !== view.called.length + 1) return link.send({ t: 'sync' });
       view.called.push(msg.n);
@@ -574,6 +592,7 @@ function play(code, me) {
   }
 
   function draw() {
+    if (over) return;
     if (!view) {
       if (drawn !== 'wait') { drawn = 'wait'; app.innerHTML = `<div class="center">${coin('?')}<h1>Finding game ${esc(code)}</h1><p>This can take a few seconds.</p><button class="btn plain" data-act="leave">Cancel</button></div>`; }
       return;
@@ -581,15 +600,18 @@ function play(code, me) {
     const part = `${view.phase}-${view.round}`;
     if (drawn !== part) {
       drawn = part;
-      const top = `<div class="bar"><span>Game <b>${esc(view.code)}</b>, round ${view.round}</span><button class="btn plain" data-act="leave">Leave</button></div><div id="warn"></div>`;
+      const top = `<div class="bar"><span>Game <b>${esc(view.code)}</b>, round ${view.round}</span><span class="row">${view.phase === 'lobby' ? '' : '<button class="btn plain" data-act="who" id="count"></button>'}<button class="btn plain" data-act="leave">Leave</button></span></div><div id="warn"></div>${view.phase === 'lobby' ? '' : '<div id="who" hidden></div>'}`;
       app.innerHTML = `<div class="player">${top}${{
-        lobby: '<div class="center" id="lobby"></div>',
+        lobby: '<div class="center" id="lobby"></div><div id="who"></div>',
         play: '<div class="now" id="now"></div><div class="tickets" id="tickets"></div><h2 id="claimhead"></h2><div class="prizes" id="prizes"></div><details><summary>All called numbers</summary><div class="board" id="board"></div></details>',
         over: '<h2>Winners</h2><div id="winners"></div><p class="soft">Stay here for the next round.</p>',
       }[view.phase]}</div>`;
     }
     fill('warn', away ? '<p class="notice">Connection lost. Getting you back in…</p>' : '');
-    fill('lobby', `${coin('✓')}<h1>You’re in, ${esc(seat.name)}</h1><p>Your ${view.settings.tickets > 1 ? 'tickets arrive' : 'ticket arrives'} when the host starts round ${view.round}. ${view.count > 1 ? `${plural(view.count, 'player')} so far.` : ''}</p>`);
+    fill('lobby', `${coin('✓')}<h1>You’re in, ${esc(seat.name)}</h1><p>Your ${view.settings.tickets > 1 ? 'tickets arrive' : 'ticket arrives'} when the host starts round ${view.round}.</p>`);
+    fill('count', whoCount(who));
+    fill('who', whoHTML(who, seat.name));
+    if ($('count')) { $('who').hidden = !showWho; $('count').setAttribute('aria-expanded', showWho); }
     if (view.phase === 'over') fill('winners', winnersList(view));
     if (view.phase === 'play') {
       const n = view.called[view.called.length - 1];
