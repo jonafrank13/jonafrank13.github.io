@@ -6,6 +6,17 @@
 
 export const projects = [
   {
+    name: 'Party Games',
+    date: 'January 2027',
+    desc: 'Thirteen games for a group in one room, each player on their own phone: housie, mafia, a quiz, a crossword, draw and guess and more. The host shares a QR code to join, with nothing to install.',
+    link: 'https://jonafrank.in/party-games/',
+    img: 'partygames',
+    imgPos: 'left center',
+    featured: true,
+    isNew: true,
+    aiBuilt: true
+  },
+  {
     name: 'Tokigami',
     date: 'December 2026',
     desc: 'A Japanese woodblock watch face for Wear OS. Its paper layers shift as you tilt your wrist. It has 16 colour themes, 5 scenes, ornate hands and 8 complications, and an always-on mode.',

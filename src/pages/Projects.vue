@@ -3,7 +3,7 @@
     <page-hero
       eyebrow="Things I've built"
       title="Projects"
-      subtitle="Side projects, experiments and client work from outside the day job: a Wear OS watch face, toddler games, PWAs, Vue apps, a SQL playground and an eye-gesture interface."
+      subtitle="Side projects, experiments and client work from outside the day job: party games, a Wear OS watch face, toddler games, PWAs, Vue apps, a SQL playground and an eye-gesture interface."
     >
       <p class="pre-ai-note">
         <q-icon name="code" size="18px" aria-hidden="true" />
