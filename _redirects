@@ -1,0 +1,18 @@
+# jonafrank.in only (GitHub Pages ignores this file): projects that live in their own
+# repositories are still hosted on GitHub Pages, so send their paths there.
+/tokigami https://jonafrank13.github.io/tokigami/ 302
+/tokigami/* https://jonafrank13.github.io/tokigami/:splat 302
+/sql-playground https://jonafrank13.github.io/sql-playground/ 302
+/sql-playground/* https://jonafrank13.github.io/sql-playground/:splat 302
+/wits https://jonafrank13.github.io/wits/ 302
+/wits/* https://jonafrank13.github.io/wits/:splat 302
+/corona https://jonafrank13.github.io/corona/ 302
+/corona/* https://jonafrank13.github.io/corona/:splat 302
+/blog https://jonafrank13.github.io/blog/ 302
+/blog/* https://jonafrank13.github.io/blog/:splat 302
+/calendar https://jonafrank13.github.io/calendar/ 302
+/calendar/* https://jonafrank13.github.io/calendar/:splat 302
+/grabgrubscribe https://jonafrank13.github.io/grabgrubscribe/ 302
+/grabgrubscribe/* https://jonafrank13.github.io/grabgrubscribe/:splat 302
+/hnpwa-quasar https://jonafrank13.github.io/hnpwa-quasar/ 302
+/hnpwa-quasar/* https://jonafrank13.github.io/hnpwa-quasar/:splat 302
