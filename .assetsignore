@@ -1,0 +1,14 @@
+# Files in the repository that are not part of the website
+.*
+node_modules
+/src
+/public
+/dist
+/package.json
+/package-lock.json
+/quasar.config.js
+/postcss.config.cjs
+/jsconfig.json
+/_config.yml
+/wrangler.jsonc
+README.md
