@@ -74,7 +74,7 @@
       <div class="full-width flex column justify-end">
         <footer-link />
         <!-- DO NOT REMOVE THIS LINE -->
-        <div style="border-top: 0.5px solid white" class="text-center text-caption text-weight-thin">Made by - <a class="text-warning" href="https://jonafrank13.github.io/">Jona Frank</a> - Dec 2026</div>
+        <div style="border-top: 0.5px solid white" class="text-center text-caption text-weight-thin">Made by - <a class="text-warning" href="https://jonafrank.in/">Jona Frank</a> - Dec 2026</div>
         <!-- DO NOT REMOVE THIS LINE -->
       </div>
     </q-drawer>

@@ -1,6 +1,6 @@
 # Housie
 
-**Play it:** https://jonafrank13.github.io/party-games/housie/
+**Play it:** https://jonafrank.in/party-games/housie/
 
 Housie (tambola) for a room full of people. One person hosts and calls the numbers. Up to 100 others play on their own phones, on the same wifi. There is no game server and no account.
 

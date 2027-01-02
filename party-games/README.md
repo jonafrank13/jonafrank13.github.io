@@ -1,6 +1,6 @@
 # Party games
 
-**Play:** https://jonafrank13.github.io/party-games/
+**Play:** https://jonafrank.in/party-games/
 
 Games for a group in one room, played on everyone's own phone.
 
