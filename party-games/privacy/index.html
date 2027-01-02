@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://0.peerjs.com wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081 https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy in the party games</title>
+<meta name="description" content="What the party games at jonafrank.in do with names, photos and connections, and what is counted.">
+<meta name="theme-color" content="#F5B82E">
+<link rel="canonical" href="https://jonafrank.in/party-games/privacy/">
+<link rel="icon" href="../housie/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/modak-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../guide.css">
+<script defer src="../shared/count.js"></script>
+</head>
+<body>
+<div class="bunting" aria-hidden="true"></div>
+<main class="guide">
+  <p class="up"><a href="../">All party games</a></p>
+  <h1>Privacy</h1>
+  <p class="intro">You don’t need an account to play, and there is no game server. What you type, draw and photograph goes straight from your phone to the host’s device. I never receive it.</p>
+  <p>This page covers the party games. It was last changed on 2 January 2027.</p>
+  <section>
+    <h2>What other players get</h2>
+    <p>The host’s device runs the game. It receives the name you enter and everything you do in the game, and shows the other players what they need to see, such as names, scores and answers. Use a nickname if you prefer.</p>
+    <p>Phones connect to the host directly, so the host’s device and your phone learn each other’s network address. Play with people you know.</p>
+  </section>
+  <section>
+    <h2>Joining a game</h2>
+    <p>Two phones can’t find each other without some help. When you join or reconnect, a short message with connection details goes through public message services run by PeerJS, EMQX, HiveMQ and Mosquitto. It’s encrypted with a key made from the game code. Your browser also asks a Google or Cloudflare server for its own internet address. Like any website, these services can see the address you connect from. They don’t get names, answers or photos.</p>
+  </section>
+  <section>
+    <h2>Photos</h2>
+    <p>The scavenger hunt sends the photo you choose to the host’s device. Location details are removed first. Only a winning photo goes to the other players. The rest are deleted from the host’s device as the hunt moves on.</p>
+    <p>In the memory game, the host can add photos. They go from the host’s device to the players’ phones and stay in the host’s browser until the host removes them.</p>
+  </section>
+  <section>
+    <h2>Camera, microphone and voice</h2>
+    <p>The camera is only used if you choose to take a photo. If a player can’t connect, the host can allow the microphone, because some browsers then share the wifi address that is needed. Nothing is recorded or sent.</p>
+    <p>Housie reads out numbers and winners’ names with the browser’s own voice. Some browsers create that voice online, which means the text goes to the company that makes the browser. You can turn the voice off.</p>
+  </section>
+  <section>
+    <h2>What stays in your browser</h2>
+    <p>Your browser remembers the name you used, your settings and the last game, so that you can come back to it. To delete all of this, clear the data for this website in your browser’s settings.</p>
+  </section>
+  <section>
+    <h2>Counting visits</h2>
+    <p>I use <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a> to see how many people visit and which games they open. It records the page, the website you came from, your country, the kind of browser and device, and how fast the page loaded. It uses no cookies, stores nothing on your device and doesn’t follow you to other websites. Game codes are left out.</p>
+    <p>The website is hosted by Cloudflare, with a copy on GitHub Pages. Both see your network address when they send you a page, as any web host does.</p>
+  </section>
+  <section>
+    <h2>Ads, tips and links</h2>
+    <p>There are no ads at the moment. If that changes, this page will change first.</p>
+    <p>A tip goes through your own UPI app. Your app shows me your name and UPI ID as it does for any payment, and this website sees nothing. “Send on WhatsApp” opens WhatsApp with an invitation, and you choose who gets it.</p>
+  </section>
+  <section>
+    <h2>Questions</h2>
+    <p>You can reach me through the <a href="/#/contact">contact page</a>.</p>
+  </section>
+</main>
+<footer><span>Made by <a href="/">Jona Frank</a></span></footer>
+</body>
+</html>

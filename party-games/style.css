@@ -51,3 +51,27 @@ header p { font-size: 1.25rem; margin-top: 18px; max-width: 36ch; text-wrap: bal
 footer { text-align: center; padding: 0 16px max(20px, env(safe-area-inset-bottom)); }
 footer a { color: inherit; font-weight: 600; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
 footer a:focus-visible { outline: 4px solid var(--kumkum); outline-offset: 2px; }
+footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 20px; }
+
+/* Links to the how-to-play pages */
+.rest { margin-top: 44px; }
+.rest h2 { font-size: 1.55rem; font-weight: 800; line-height: 1.2; }
+.rest ul { list-style: none; padding: 0; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 0 22px; }
+.rest a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.rest a:focus-visible { outline: 4px solid var(--kumkum); outline-offset: 2px; }
+
+/* The tip button and its box */
+#tip-open, #tip button { font: inherit; color: inherit; cursor: pointer; }
+#tip-open { background: none; border: 0; padding: 0; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#tip-open:focus-visible, #tip :focus-visible { outline: 4px solid var(--kumkum); outline-offset: 2px; }
+#tip { margin: auto; width: min(92vw, 380px); max-height: 92dvh; overflow: auto; border: 0; border-radius: 20px; padding: 24px 22px; background: #fff; color: var(--ink); text-align: center; }
+#tip::backdrop { background: #0009; }
+#tip h2 { font: 400 2.3rem/.9 Modak, Mukta, sans-serif; }
+#tip p { margin-top: 12px; text-wrap: balance; }
+#tip .qr { width: 200px; margin: 18px auto 0; }
+#tip .qr svg { display: block; width: 100%; height: auto; }
+#tip .do { display: grid; gap: 10px; margin-top: 16px; }
+#tip .do > * { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 16px; border: 0; border-radius: 10px; background: #e4e6fa; font-weight: 600; text-decoration: none; color: inherit; }
+#tip .do .main { background: var(--ink); color: #fff; font-weight: 800; }
+#tip .do .close { background: none; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { #tip .do .main { display: none; } }

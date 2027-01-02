@@ -1,0 +1,25 @@
+/* How-to-play pages and the privacy page. Colours and type come from style.css. */
+.guide { max-width: 800px; }
+.up a, .guide section a, .rest a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.up a { display: inline-flex; align-items: center; min-height: 44px; }
+.guide a:focus-visible { outline: 4px solid var(--kumkum); outline-offset: 3px; }
+.guide h1 { font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: .9; text-wrap: balance; }
+.top { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 18px; align-items: center; padding: 24px 18px; border-radius: 20px; background: var(--tile); color: var(--tile-text); }
+.top > div { display: grid; gap: 10px; justify-items: start; }
+.top p { margin: 0; line-height: 1.35; }
+.top img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; border: 5px solid #14163a; border-radius: 17px; background: #14163a; }
+.top .facts { font-size: 1.125rem; }
+.top .go { text-decoration: none; }
+.intro { font-size: 1.25rem; margin-top: 28px; }
+.guide section, .rest { margin-top: 36px; max-width: 64ch; }
+.guide h2 { font-size: 1.55rem; font-weight: 800; line-height: 1.2; }
+.guide h3 { font-size: 1.125rem; font-weight: 800; margin-top: 16px; }
+.guide section p { margin-top: 10px; }
+.guide h3 + p { margin-top: 2px; }
+.guide section ol, .guide section ul { padding-left: 1.4em; margin-top: 10px; display: grid; gap: 8px; }
+.guide li::marker { font-weight: 800; }
+.guide dl { margin-top: 12px; display: grid; gap: 10px; }
+.guide dt { font-weight: 800; }
+.guide dd { margin: 0; }
+.guide pre { margin-top: 12px; padding: 12px 14px; background: #fff; border-radius: 10px; font: inherit; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (min-width: 560px) { .top { grid-template-columns: minmax(0, 1fr) 170px; gap: 28px; padding: 30px; } .guide dl div { display: grid; grid-template-columns: 200px 1fr; gap: 16px; } }

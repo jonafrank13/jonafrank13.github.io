@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://0.peerjs.com wss://broker.emqx.io:8084 wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081 https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Party games</title>
 <meta name="description" content="Games for a group in one room, played on everyone’s own phone.">
@@ -11,6 +12,9 @@
 <link rel="icon" href="housie/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/modak-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://jonafrank.in/party-games/">
+<script defer src="shared/count.js"></script>
+<script type="module" src="tip.js"></script>
 </head>
 <body>
 <div class="bunting" aria-hidden="true"></div>
@@ -164,7 +168,36 @@
       </a>
     </li>
   </ul>
+  <nav class="rest" aria-label="How to play">
+    <h2>How to play</h2>
+    <ul>
+      <li><a href="housie/how-to-play/">Housie</a></li>
+      <li><a href="mafia/how-to-play/">Mafia</a></li>
+      <li><a href="quiz/how-to-play/">Quiz</a></li>
+      <li><a href="scavenger-hunt/how-to-play/">Scavenger hunt</a></li>
+      <li><a href="draw-and-guess/how-to-play/">Draw and guess</a></li>
+      <li><a href="picture-code/how-to-play/">Picture code</a></li>
+      <li><a href="name-place-animal-thing/how-to-play/">Name, place, animal, thing</a></li>
+      <li><a href="memory-game/how-to-play/">Memory game</a></li>
+      <li><a href="sketch-whispers/how-to-play/">Sketch whispers</a></li>
+      <li><a href="crossword/how-to-play/">Crossword</a></li>
+      <li><a href="odd-word-out/how-to-play/">Odd word out</a></li>
+      <li><a href="most-likely-to/how-to-play/">Most likely to</a></li>
+      <li><a href="dumb-charades/how-to-play/">Dumb charades</a></li>
+    </ul>
+  </nav>
 </main>
-<footer>Made by <a href="/">Jona Frank</a></footer>
+<footer><span>Made by <a href="/">Jona Frank</a></span> <a href="privacy/">Privacy</a> <button id="tip-open" type="button" hidden>Buy me a chai</button></footer>
+<dialog id="tip" aria-labelledby="tip-title">
+  <h2 id="tip-title">Buy me a chai</h2>
+  <p>The games are free. If they made your evening better, you can send a small tip with any UPI app.</p>
+  <div class="qr" role="img" aria-label="UPI QR code"></div>
+  <p><b></b></p>
+  <div class="do">
+    <a class="main" data-pay>Open my UPI app</a>
+    <button type="button" data-copy>Copy UPI ID</button>
+    <button type="button" class="close" data-close>Close</button>
+  </div>
+</dialog>
 </body>
 </html>

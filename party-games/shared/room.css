@@ -119,6 +119,7 @@ a.btn { display: inline-flex; align-items: center; color: inherit; text-decorati
 body { display: flex; flex-direction: column; }
 #app { flex: 1 0 auto; width: 100%; padding-bottom: 32px; }
 .site { text-align: center; padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
+.site a + a { margin-left: 14px; }
 .site a { color: inherit; font-weight: 600; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Playing */

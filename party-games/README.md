@@ -32,13 +32,16 @@ One browser hosts and the others connect straight to it. There is no game server
 - `shared/invite.js`: the QR picture, WhatsApp link and copied link
 - `shared/who.js`: the list of who has joined, shown to everyone
 - `shared/util.js`: random choices and game codes
+- `shared/count.js`: visitor counting with Cloudflare Web Analytics, on party games pages only
+- `tip.js`: the UPI tip box on the games page
+- `tools/`: writes the how-to-play pages. Not part of the website.
 - `fonts/`: Modak and Mukta, by Ek Type (SIL Open Font License)
 
 ## Adding a game
 1. Copy a small game such as `most-likely-to/`. Its `game.js` holds the rules and screens. The comment at the top of `shared/room.js` lists what a game provides.
 2. Give it a colour theme at the top of `shared/room.css`.
-3. Add its help to `shared/help.js`.
-4. Add an `<li>` to `index.html`, with `preview.gif` (300 x 600) and a still `preview.png` in the game's folder.
+3. Add its help to `shared/help.js` and its guide to `tools/guides.mjs`, then run `node party-games/tools/build-guides.mjs`. Copy the `<head>` and footer of another game, so that the page has the same security line and links.
+4. Add an `<li>` to `index.html`, and a link under “How to play”, with `preview.gif` (300 x 600) and a still `preview.png` in the game's folder.
 5. Send only what each player may see from `view()`. Anyone can read what reaches their phone.
 
 Questions, words and titles are plain lists: `quiz/questions.js`, `odd-word-out/words.js`, `most-likely-to/prompts.js`, `dumb-charades/titles.js`, `draw-and-guess/words.js`, `sketch-whispers/ideas.js`, `name-place-animal-thing/game.js`, `scavenger-hunt/quests.js` and `crossword/words.js`.

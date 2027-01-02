@@ -12,3 +12,4 @@ node_modules
 /_config.yml
 /wrangler.jsonc
 README.md
+/party-games/tools
