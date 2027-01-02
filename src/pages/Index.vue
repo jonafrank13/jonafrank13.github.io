@@ -108,7 +108,7 @@ export default defineComponent({
     const note = ref('Enjoy your Coffee!')
 
     const upiLink = computed(() => {
-      return `upi://pay?pa=jona.mailbox@okhdfcbank&pn=jona%20frank&am=${amount.value}&tn=${note.value}&cu=INR`
+      return `upi://pay?pa=jona.mailbox@okaxis&pn=jona%20frank&am=${amount.value}&tn=${note.value}&cu=INR`
     })
 
     function sharePage () {

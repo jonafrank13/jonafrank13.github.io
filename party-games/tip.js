@@ -1,7 +1,7 @@
 // The small tip button under the list of games.
 import qrcode from './shared/vendor/qrcode.mjs';
 
-const ID = 'jona.mailbox@okhdfcbank';
+const ID = 'jona.mailbox@okaxis';
 const PAY = `upi://pay?pa=${ID}&pn=${encodeURIComponent('Jona Frank')}&cu=INR&tn=${encodeURIComponent('Party games')}`;
 
 const box = document.getElementById('tip');
