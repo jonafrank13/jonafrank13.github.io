@@ -115,7 +115,7 @@ export default defineComponent({
       navigator.share({
         title: 'Jona Frank',
         text: 'Check out my portfolio',
-        url: 'https://jonafrank13.github.io/'
+        url: 'https://jonafrank.in/'
       })
         .then(() => console.log('Successful share'))
         .catch((error) => console.log('Error sharing', error))

@@ -20,7 +20,7 @@ export const projects = [
     name: 'Tiny Flyers',
     date: 'December 2026',
     desc: 'Nine offline toddler games for travel: picture cards, shadow match, memory pairs, counting, colouring and more. It installs as an app on phones, iPads and computers, with no ads and no tracking.',
-    link: 'https://jonafrank13.github.io/toddler-games/',
+    link: 'https://jonafrank.in/toddler-games/',
     img: 'tinyflyers',
     imgPos: 'left center',
     featured: true,
@@ -47,7 +47,7 @@ export const projects = [
     name: 'this.',
     date: 'April 2020',
     desc: 'Designed the UI/UX and built my personal portfolio website (the one you are on).',
-    link: 'https://jonafrank13.github.io/',
+    link: 'https://jonafrank.in/',
     img: 'website'
   },
   {
