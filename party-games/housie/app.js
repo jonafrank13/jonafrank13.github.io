@@ -3,7 +3,8 @@ import { CODE_LENGTH, cleanCode } from '../shared/util.js';
 import { HostLink, PlayerLink, randomId, useWifiAddress } from '../shared/net.js';
 import { whoCount, whoHTML, whoList } from '../shared/who.js';
 import { CALLS } from './calls.js';
-import qrcode from '../shared/vendor/qrcode.mjs';
+import { invite, inviteHTML, qrSVG } from '../shared/invite.js';
+import { openHelp } from '../shared/help.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -167,6 +168,7 @@ function home(message) {
       ${fresh ? `<button class="btn main" data-act="reopen">Reopen your game ${esc(saved.game.code)}</button>` : ''}
       <button class="btn" data-act="host">Host a new game</button>
       <p class="soft">A laptop is best for hosting a big group.</p>
+      <button class="btn plain" data-act="help">How to play</button>
       <a class="up" href="../">All party games</a>
     </div>
     <figure class="peek"><picture><source srcset="preview.png" media="(prefers-reduced-motion: reduce)"><img src="preview.gif" width="300" height="600" alt="A player’s phone during a game of housie"></picture><figcaption>What players see</figcaption></figure>
@@ -183,6 +185,7 @@ function home(message) {
   };
   screen = {
     act(name) {
+      if (name === 'help') openHelp('housie', 'Housie', '');
       if (name === 'host') {
         if (fresh && !confirmTwice('host', 'Press again to start over. Your saved game will be closed.')) return;
         host(null);
@@ -316,12 +319,7 @@ function host(saved) {
     draw();
   }
 
-  function qr() {
-    const code = qrcode(0, 'M');
-    code.addData(join());
-    code.make();
-    return code.createSvgTag({ scalable: true, margin: 0 });
-  }
+  const invitation = () => ({ title: 'Housie', code: game.code, url: join() });
   const option = (value, text, now) => `<option value="${value}" ${String(now) === String(value) ? 'selected' : ''}>${text}</option>`;
   const soundHTML = () => `<div class="row">
       <button class="btn" data-act="sound">${prefs.sound ? 'Turn voice off' : 'Turn voice on'}</button>
@@ -332,8 +330,8 @@ function host(saved) {
       <div class="stack">
         <div><p>Scan to join, or type the code at <b>${esc(`${location.host}${location.pathname}`.replace(/\/$/, ''))}</b></p>
         <div class="bigcode">${game.code}</div></div>
-        <div class="qr">${qr()}</div>
-        <div class="row"><button class="btn" data-act="share">Share link</button></div>
+        <div class="qr">${qrSVG(join())}</div>
+        ${inviteHTML(invitation())}
         <div id="relays"></div>
         <details><summary>A player can’t connect</summary><div class="stack">
           <p>Check that their phone is on this wifi, not on mobile data. Guest wifi often stops devices from reaching each other, so use the main network.</p>
@@ -368,6 +366,7 @@ function host(saved) {
       <div class="stack"><div class="board" id="board"></div><h2 id="claimhead"></h2><div class="prizes" id="prizes"></div></div>
     </div>
     <div id="people"></div>
+    ${inviteHTML(invitation())}
     ${soundHTML()}`;
 
   const overHTML = () => `<div class="stack"><h2>Round ${game.round} winners</h2>${winnersList(game.view())}
@@ -392,7 +391,7 @@ function host(saved) {
     const part = `${game.phase}-${game.round}`;
     if (drawn !== part) {
       drawn = part;
-      app.innerHTML = `<div class="host"><div class="bar"><span><span class="word">Game </span><span class="code">${game.code}</span>, round ${game.round}</span><span class="row"><button class="btn plain" data-act="who" id="count"></button><button class="btn plain" data-act="end">End game</button></span></div><div id="warn"></div>${
+      app.innerHTML = `<div class="host"><div class="bar"><span><span class="word">Game </span><span class="code">${game.code}</span><span class="word">, round ${game.round}</span></span><span class="row"><button class="btn plain" data-act="who" id="count"></button><button class="btn plain" data-act="end">End</button><button class="ask" data-act="help" aria-label="How to play">?</button></span></div><div id="warn"></div>${
         { lobby: lobbyHTML, play: playHTML, over: overHTML }[game.phase]()}</div>`;
     }
     const view = game.view();
@@ -477,12 +476,8 @@ function host(saved) {
       if (name === 'wifi') {
         try { await useWifiAddress(); wifi = true; draw(); } catch { toast('The microphone wasn’t allowed, so nothing changed.', true); }
       }
-      if (name === 'share') {
-        try {
-          if (navigator.share) await navigator.share({ title: 'Housie', text: `Join my housie game ${game.code}`, url: join() });
-          else { await navigator.clipboard.writeText(join()); toast('Link copied.'); }
-        } catch (err) { if (err.name !== 'AbortError') toast(`Copy this link: ${join()}`); }
-      }
+      if (name === 'help') openHelp('housie', 'Housie', 'host');
+      await invite(name, invitation(), toast);
       if (name === 'end' && confirmTwice('end', 'Press again to end the game for everyone.')) {
         link.sendAll({ t: 'bye' });
         store.drop('host');
@@ -600,7 +595,7 @@ function play(code, me) {
     const part = `${view.phase}-${view.round}`;
     if (drawn !== part) {
       drawn = part;
-      const top = `<div class="bar"><span>Game <b>${esc(view.code)}</b>, round ${view.round}</span><span class="row">${view.phase === 'lobby' ? '' : '<button class="btn plain" data-act="who" id="count"></button>'}<button class="btn plain" data-act="leave">Leave</button></span></div><div id="warn"></div>${view.phase === 'lobby' ? '' : '<div id="who" hidden></div>'}`;
+      const top = `<div class="bar"><span><span class="word">Game </span><b>${esc(view.code)}</b><span class="word">, round ${view.round}</span></span><span class="row">${view.phase === 'lobby' ? '' : '<button class="btn plain" data-act="who" id="count"></button>'}<button class="btn plain" data-act="leave">Leave</button><button class="ask" data-act="help" aria-label="How to play">?</button></span></div><div id="warn"></div>${view.phase === 'lobby' ? '' : '<div id="who" hidden></div>'}`;
       app.innerHTML = `<div class="player">${top}${{
         lobby: '<div class="center" id="lobby"></div><div id="who"></div>',
         play: '<div class="now" id="now"></div><div class="tickets" id="tickets"></div><h2 id="claimhead"></h2><div class="prizes" id="prizes"></div><details><summary>All called numbers</summary><div class="board" id="board"></div></details>',
@@ -628,6 +623,8 @@ function play(code, me) {
 
   screen = {
     act(name, el) {
+      if (name === 'who') { showWho = !showWho; draw(); }
+      if (name === 'help') openHelp('housie', 'Housie', 'player');
       if (name === 'mark') markCell(el, view);
       if (name === 'claim') {
         if (away) return toast('Wait until you’re connected again.', true);

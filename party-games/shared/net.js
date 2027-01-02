@@ -352,7 +352,7 @@ export class PlayerLink {
     } catch { fail('offline'); }
   }
 
-  send(msg) { this.conn.send(msg); }
+  send(msg) { this.conn?.send(msg); }
 
   lost() {
     if (this.done || !this.opened) return;

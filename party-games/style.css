@@ -35,11 +35,17 @@ header p { font-size: 1.25rem; margin-top: 18px; max-width: 36ch; text-wrap: bal
 .draw { --tile: #ffd9c2; --tile-text: #272c69; --go: #272c69; --go-text: #fff; }
 .codeword { --tile: #a6e0c3; --tile-text: #143b2b; --go: #c4183c; --go-text: #fff; }
 .whispers { --tile: #5b2a86; --tile-text: #fbf4ff; --go: #f5b82e; --go-text: #2e0f4a; }
+.mafia { --tile: #22242e; --tile-text: #f4efe6; --go: #e0455f; --go-text: #1a0508; }
+.npat { --tile: #f9ec9f; --tile-text: #272c69; --go: #272c69; --go-text: #fff; }
+.hunt { --tile: #b4430f; --tile-text: #fff7f0; --go: #f6e07a; --go-text: #4c1a04; }
+.memory { --tile: #14606b; --tile-text: #f0fdff; --go: #f5b82e; --go-text: #07333a; }
+.crossword { --tile: #e4e6fa; --tile-text: #272c69; --go: #c4183c; --go-text: #fff; }
+.npat .about strong { font-size: 1.9rem; }
 .odd { --tile: #8e1436; --tile-text: #fff3f6; --go: #f5b82e; --go-text: #4d071b; }
 .likely { --tile: #f9bcd0; --tile-text: #272c69; --go: #272c69; --go-text: #fff; }
 .charades { --tile: #a9d5f2; --tile-text: #272c69; --go: #c4183c; --go-text: #fff; }
 
-@media (min-width: 560px) { .game { grid-template-columns: 1fr 180px; gap: 24px; padding: 28px; } .about strong { font-size: 3.1rem; } .game img { border-width: 6px; border-radius: 22px; } }
+@media (min-width: 560px) { .game { grid-template-columns: 1fr 180px; gap: 24px; padding: 28px; } .about strong { font-size: 3.1rem; } .npat .about strong { font-size: 2.3rem; } .game img { border-width: 6px; border-radius: 22px; } }
 @media (min-width: 860px) { .games { grid-template-columns: 1fr 1fr; } }
 
 footer { text-align: center; padding: 0 16px max(20px, env(safe-area-inset-bottom)); }

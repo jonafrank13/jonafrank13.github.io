@@ -28,7 +28,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid var(--haldi); outline-offset: 3px; }
-h1, h2 { font-weight: 800; line-height: 1.15; text-wrap: balance; }
+h1, h2 { font-weight: 800; line-height: 1.15; text-wrap: balance; overflow-wrap: anywhere; }
 h2 { font-size: 1.3rem; }
 .soft { color: var(--chalk-soft); }
 [hidden] { display: none !important; }
@@ -121,7 +121,7 @@ details[open] summary::before { content: '−'; }
 
 /* Home */
 .home { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; padding-top: 3vh; }
-.home h1 { font: 400 clamp(5rem, 25vw, 11rem)/.78 Modak, Mukta, sans-serif; color: var(--haldi); text-shadow: 0 .035em 0 #a66a00; }
+.home h1 { overflow-wrap: normal; font: 400 clamp(5rem, 25vw, 11rem)/.78 Modak, Mukta, sans-serif; color: var(--haldi); text-shadow: 0 .035em 0 #a66a00; }
 .home .lead { font-size: 1.25rem; max-width: 32ch; margin-top: 18px; text-wrap: balance; }
 .home form { padding: 18px 22px 24px; display: grid; gap: 14px; }
 .home form h2 { font-size: 1.5rem; }
@@ -194,6 +194,20 @@ details[open] summary::before { content: '−'; }
 .bar .row { flex-wrap: nowrap; gap: 4px; flex: none; }
 .bar > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .bar .word { display: none; } }
+
+/* Help and invites */
+.ask { width: 38px; height: 38px; flex: none; margin-left: 4px; border: 2px solid currentColor; border-radius: 50%; background: none; font-weight: 800; font-size: 1.15rem; line-height: 1; padding: 0; position: relative; }
+.ask::after { content: ''; position: absolute; inset: -6px; }
+#help { margin: auto; width: min(92vw, 560px); max-height: 88dvh; overflow: auto; border: 0; border-radius: 16px; padding: 22px 22px 24px; background: #fff; color: var(--cloth); overscroll-behavior: contain; }
+#help::backdrop { background: #0009; }
+#help h2 { font-size: 1.7rem; }
+#help h3 { font-size: 1.15rem; margin-top: 18px; }
+#help p { margin-top: 6px; font-weight: 600; }
+#help ol { padding-left: 1.4em; margin-top: 6px; display: grid; gap: 7px; }
+#help li::marker { font-weight: 800; }
+#help .btn { margin-top: 22px; background: var(--cloth); color: #fff; }
+#help :focus-visible { outline-color: var(--kumkum); }
+a.btn { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
 
 /* Footer */
 body { display: flex; flex-direction: column; }
