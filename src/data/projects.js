@@ -9,7 +9,7 @@ export const projects = [
     name: 'Party Games',
     date: 'January 2027',
     desc: 'Thirteen games for a group in one room, each player on their own phone: housie, mafia, a quiz, a crossword, draw and guess and more. The host shares a QR code to join, with nothing to install.',
-    link: 'https://jonafrank.in/party-games/',
+    link: '/party-games/',
     img: 'partygames',
     imgPos: 'left center',
     featured: true,
@@ -30,8 +30,8 @@ export const projects = [
   {
     name: 'Tiny Flyers',
     date: 'December 2026',
-    desc: 'Nine offline toddler games for travel: picture cards, shadow match, memory pairs, counting, colouring and more. It installs as an app on phones, iPads and computers, with no ads and no tracking.',
-    link: 'https://jonafrank.in/toddler-games/',
+    desc: 'Twenty-two offline toddler games for travel: picture stories, flash cards, puzzles, counting, colouring, pretend play and more. It installs as an app on phones, iPads and computers, with no ads and no tracking.',
+    link: '/toddler-games/',
     img: 'tinyflyers',
     imgPos: 'left center',
     featured: true,
@@ -58,7 +58,7 @@ export const projects = [
     name: 'this.',
     date: 'April 2020',
     desc: 'Designed the UI/UX and built my personal portfolio website (the one you are on).',
-    link: 'https://jonafrank.in/',
+    link: '/',
     img: 'website'
   },
   {
